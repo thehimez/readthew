@@ -1,0 +1,181 @@
+{
+  "companies": [
+    {
+      "domain": "lumier.ai",
+      "name": "Lumier",
+      "category": "AI",
+      "description": "A company to investigate in the creative AI landscape."
+    },
+    {
+      "domain": "higgsfield.ai",
+      "name": "Higgsfield",
+      "category": "AI",
+      "description": "Generative video and creative workflows."
+    },
+    {
+      "domain": "querio.ai",
+      "name": "Querio",
+      "category": "SaaS",
+      "description": "Analytics workflows and governed self-service."
+    },
+    {
+      "domain": "unusual.ai",
+      "name": "Unusual",
+      "category": "AI",
+      "description": "Helping brands understand AI recommendations."
+    },
+    {
+      "domain": "creatorhunter.io",
+      "name": "CreatorHunter",
+      "category": "SaaS",
+      "description": "Creator discovery and outreach for brands."
+    },
+    {
+      "domain": "sample-fin.example",
+      "name": "Northstar Pay",
+      "category": "Fintech",
+      "description": "Fictional example of a payment infrastructure startup."
+    },
+    {
+      "domain": "sample-robot.example",
+      "name": "Fieldwork",
+      "category": "Robotics",
+      "description": "Fictional example for industrial automation."
+    }
+  ],
+  "stories": [
+    {
+      "id": "video",
+      "slug": "video",
+      "title": "The battle for the future of AI video",
+      "summary": "Two companies. Different strategies. One rapidly evolving creative market.",
+      "category": "AI",
+      "kind": "Comparison",
+      "domains": [
+        "lumier.ai",
+        "higgsfield.ai"
+      ],
+      "body": {
+        "sections": [
+          {
+            "heading": "W Perspective",
+            "text": "What matters in the AI video market is not only the quality of a single generation. Workflow reliability, distribution, model access and switching costs can shape the long-term competitive landscape.\n\nA meaningful comparison requires equivalent product tests, verified pricing and independent evidence of adoption. This prototype does not establish a winner.",
+            "label": "Opinion"
+          }
+        ],
+        "refs": [],
+        "matrix": []
+      }
+    },
+    {
+      "id": "analytics",
+      "slug": "analytics",
+      "title": "Can AI reshape business analytics?",
+      "summary": "A closer look at the new wave of data tools and the problem of trusted answers.",
+      "category": "SaaS",
+      "kind": "Breakdown",
+      "domains": [
+        "querio.ai"
+      ],
+      "body": {
+        "sections": [
+          {
+            "heading": "W Perspective",
+            "text": "A central question for analytics products is how to connect context, governance and usability. A research report would investigate integration quality, adoption, competitive alternatives and the cost of switching.",
+            "label": "Opinion"
+          }
+        ],
+        "refs": [],
+        "matrix": []
+      }
+    },
+    {
+      "id": "visibility",
+      "slug": "visibility",
+      "title": "The race to win AI recommendations",
+      "summary": "Why a new category of software is emerging around AI visibility.",
+      "category": "AI",
+      "kind": "Breakdown",
+      "domains": [
+        "unusual.ai"
+      ],
+      "body": {
+        "sections": [
+          {
+            "heading": "W Perspective",
+            "text": "As AI interfaces change the way people discover products, new tools are exploring visibility and measurement. A durable advantage would require useful data, repeatable measurement and evidence of customer value.",
+            "label": "Opinion"
+          }
+        ],
+        "refs": [],
+        "matrix": []
+      }
+    },
+    {
+      "id": "creators",
+      "slug": "creators",
+      "title": "The next distribution advantage",
+      "summary": "Creator-led marketing and the emerging tools behind it.",
+      "category": "SaaS",
+      "kind": "Gap",
+      "domains": [
+        "creatorhunter.io"
+      ],
+      "body": {
+        "sections": [
+          {
+            "heading": "W Perspective",
+            "text": "Creator discovery can make distribution more efficient. A detailed thesis would compare data coverage, match quality, outreach economics and customer retention.",
+            "label": "Opinion"
+          }
+        ],
+        "refs": [],
+        "matrix": []
+      }
+    },
+    {
+      "id": "fintech",
+      "slug": "fintech",
+      "title": "The next chapter in payments",
+      "summary": "Where could new infrastructure companies find an edge?",
+      "category": "Fintech",
+      "kind": "Gap",
+      "domains": [
+        "sample-fin.example"
+      ],
+      "body": {
+        "sections": [
+          {
+            "heading": "W Perspective",
+            "text": "This fictional research preview illustrates how W would examine payment infrastructure, market structure and the customer problem.",
+            "label": "Opinion"
+          }
+        ],
+        "refs": [],
+        "matrix": []
+      }
+    },
+    {
+      "id": "robotics",
+      "slug": "robotics",
+      "title": "Beyond the robotics demo",
+      "summary": "The questions that matter when automation meets real customers.",
+      "category": "Robotics",
+      "kind": "Perspective",
+      "domains": [
+        "sample-robot.example"
+      ],
+      "body": {
+        "sections": [
+          {
+            "heading": "W Perspective",
+            "text": "This fictional editorial preview illustrates the importance of deployment, maintenance, safety and customer economics.",
+            "label": "Opinion"
+          }
+        ],
+        "refs": [],
+        "matrix": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "readthew",
+  "private": true,
+  "scripts": {
+    "dev": "NODE_OPTIONS=--max-http-header-size=131072 next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint app lib proxy.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "browser": "playwright test",
+    "seed": "node --env-file=.env.local --import tsx tests/local-seed.ts && node --env-file=.env.local --import tsx tests/assets.ts",
+    "reset-assets": "node --env-file=.env.local --import tsx tests/assets.ts --reset",
+    "local-worker": "deno run --config supabase/functions/process-content-jobs/deno.json --node-modules-dir=manual --env-file=.env.local --env-file=.env.worker --allow-env --allow-net=127.0.0.1:54321,api.groq.com supabase/functions/local-worker.ts"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.66.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "lucide-react": "^1.93.0",
+    "next": "^16.5.2",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}
