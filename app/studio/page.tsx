@@ -1,4 +1,5 @@
 import { Fields } from "./fields";
+import { resolveStudioEditorId } from "../../lib/studio-editor-id";
 import { AssetUpload } from "./asset-upload";
 import { ContentEngineForm, EngineHero, LaunchBanner } from "./content-engine-form";
 import { notFound, redirect } from "next/navigation";
@@ -582,17 +583,47 @@ async function Workspace({ tab, id, section = "", error = "", analyticsView = "A
     else rows = result.data || [];
   }
   if (tab === "Editor") {
-    const s = rows.find((x) => x.id === id) || (await db.from("stories").select("*,story_gap_links!story_gap_links_story_fkey(gap)").eq("id", id).single().throwOnError()).data;
-    if (id && !s) notFound();
-    const data = id ? await body(id, true) : null;
-    const versionQuery = id ? await db.from("story_versions").select("id,version_number,reason,created_at,snapshot").eq("story",id).order("version_number",{ascending:false}) : null;
+    let s = null as (typeof rows)[number] | null;
+    let editorError = "";
+    const editorId = resolveStudioEditorId(id);
+    if (editorId.mode === "invalid") {
+      editorError = "This story link is invalid. Return to Content and open the story again.";
+    } else if (editorId.mode === "edit") {
+      try {
+        const found = rows.find((x) => x.id === editorId.id);
+        if (found) s = found;
+        else {
+          const lookup = db.from("stories").select("*,story_gap_links!story_gap_links_story_fkey(gap)").eq("id", editorId.id);
+          const result = lifecycleAvailable ? await lookup.is("deleted_at", null).maybeSingle() : await lookup.maybeSingle();
+          if (result.error) throw result.error;
+          s = result.data;
+        }
+        if (!s) editorError = "This story no longer exists or is not available. Return to Content to choose another story.";
+      } catch (error) {
+        const code = error && typeof error === "object" && "code" in error ? String(error.code) : "unknown";
+        console.error("[studio-editor] story load failed", { code });
+        editorError = "The story could not be loaded. Please retry or return to Content.";
+      }
+    }
+    let data = null as Awaited<ReturnType<typeof body>>;
+    if (s) {
+      try {
+        data = await body(s.id, true);
+      } catch (error) {
+        const code = error && typeof error === "object" && "code" in error ? String(error.code) : "unknown";
+        console.error("[studio-editor] story content load failed", { code });
+        editorError = "The story details loaded, but its content could not be read. Please retry or return to Content.";
+      }
+    }
+    if (editorError) return <EditorShell id="" title="Story unavailable" slug="" kind="Article" status="Error" versions={0}><div className="card stack" role="alert"><h2>Could not open this story</h2><p>{editorError}</p><div className="row"><Link className="btn" href={href("Content")}>Return to content</Link>{editorId.mode === "edit" && <Link className="btn" href={href("Editor", editorId.id)}>Retry</Link>}</div></div></EditorShell>;
+    const versionQuery = s ? await db.from("story_versions").select("id,version_number,reason,created_at,snapshot").eq("story",s.id).order("version_number",{ascending:false}) : null;
     const versionRows = versionQuery?.error ? [] : versionQuery?.data || [];
     const logos = await db
       .from("companies")
       .select("domain,name,category,description,company_assets(filename,path)")
       .in("domain", s?.domains?.length ? s.domains : ["invalid"]);
     return (
-      <EditorShell id={id} title={s?.title || "New story"} slug={s?.slug || ""} kind={s?.kind || "Article"} status={s?.status || "Draft"} versions={versionRows.length}>
+      <EditorShell id={s?.id || ""} title={s?.title || "New story"} slug={s?.slug || ""} kind={s?.kind || "Article"} status={s?.status || "Draft"} versions={versionRows.length}>
       <div id="editor-panel-Story" className="editor-section-panel">
         {logos.data?.map(async (c) => {
           const a = c.company_assets as unknown as {
@@ -616,7 +647,7 @@ async function Workspace({ tab, id, section = "", error = "", analyticsView = "A
           </details>
         )}
         <Form tab={tab} op="story" id={id} error={error} submit={s?.status === "published" ? "Save draft changes" : "Save changes"}>
-          <Select name="kind" values={s ? [s.kind] : kinds} value={s?.kind} />
+          <Select name="kind" values={s ? [s.kind] : kinds} value={s?.kind || "Comparison"} />
           {[
             "title",
             "slug",
@@ -686,7 +717,7 @@ async function Workspace({ tab, id, section = "", error = "", analyticsView = "A
                 ? ["draft", "review"]
                 : ["draft", "review", "scheduled", "published", "archived"]
             }
-            value={s?.status}
+            value={s?.status || "draft"}
           />
           <Input
             name="published_at"

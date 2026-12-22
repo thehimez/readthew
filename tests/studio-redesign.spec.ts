@@ -26,3 +26,18 @@ test("content table and editor routes load", async ({ page }) => {
   await page.goto("/studio?tab=Calendar");
   await page.screenshot({ path: "test-results/studio-calendar.png", fullPage: true });
 });
+
+test("new and invalid story editor links stay inside the Studio shell", async ({ page }) => {
+  await page.goto("/studio?tab=Editor&id=");
+  test.skip((await page.locator(".studio-side").count()) === 0, "requires local authenticated Supabase fixture");
+  await expect(page.locator(".studio-crumb")).toContainText("Editor");
+  await expect(page.locator(".editor-toolbar")).toContainText("New story");
+  await expect(page.locator('input[name="id"]')).toHaveValue("");
+  await expect(page.locator('select[name="kind"]')).toHaveValue("Comparison");
+  await expect(page.locator('select[name="status"]')).toHaveValue("draft");
+
+  await page.goto("/studio?tab=Editor&id=not-a-uuid");
+  await expect(page.locator(".studio-side")).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("This story link is invalid");
+  await expect(page.getByRole("link", { name: "Return to content" })).toBeVisible();
+});
