@@ -16,6 +16,7 @@ import { Tools, Copy, Track } from "./client";
 import { act } from "./actions";
 import { ArticleV2 } from "./article-v2";
 import { OptimisticAction } from "./optimistic-action";
+import { Art, PostPage } from "./post";
 import type { Body } from "../supabase/functions/process-content-jobs/schema";
 const nav = ["Discover", "Comparisons", "Gaps"];
 export function Logo() {
@@ -192,6 +193,7 @@ function Mark({ company: c }: { company: Company }) {
   );
 }
 export async function Cover({ s, gap = false, priority = false }: { s?: Story; gap?: boolean; priority?: boolean }) {
+  if (s?.hero) return <Art svg={s.hero.svg} />;
   if (s?.cover) {
     const src = await signedPublic("covers", s.cover);
     return <img src={src} alt={s.title} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />;
@@ -341,7 +343,14 @@ export async function Home({ cat }: { cat?: string }) {
     { stories, companies, show } = await library();
   const items = stories.filter((s) => !cat || s.category === cat),
     comps = items.filter((s) => s.kind === "Comparison"),
-    gaps = show ? items.filter((s) => s.kind === "Gap") : [];
+    gaps = show ? items.filter((s) => s.kind === "Gap") : [],
+    breakdowns = items.filter((s) => s.kind === "Breakdown"),
+    radar = companies.filter((c) => !cat || c.category === cat);
+  // The newest illustrated post leads the homepage. A filter lists it with the rest.
+  const lead = cat ? undefined : items.find((s) => s.hero);
+  const perspectives = items.filter((s) => s.kind === "Perspective" && s !== lead);
+  // Once there is something to read, sections with nothing in them stay hidden.
+  const has = (list: unknown[]) => list.length > 0 || !items.length;
   const a = comps.find((s) => s.featured) || comps[0],
     g = gaps.find((s) => s.featured) || gaps[0];
   return (
@@ -377,7 +386,18 @@ export async function Home({ cat }: { cat?: string }) {
           </a>
         ))}
       </div>
-      <div className="home-pair">
+      {lead && (
+        <a className="home-lead" href={pathFor(lead)}>
+          <Cover s={lead} />
+          <div>
+            <span className="eyebrow post-accent">New / {lead.category}</span>
+            <h2>{lead.title}</h2>
+            <p>{lead.summary}</p>
+            <span className="tile-link">Read the story <ArrowRight size={17} /></span>
+          </div>
+        </a>
+      )}
+      {has([...comps, ...gaps]) && <div className="home-pair">
         {[a, g].map((s, i) => (
           <a
             key={i}
@@ -411,22 +431,21 @@ export async function Home({ cat }: { cat?: string }) {
             </div>
           </a>
         ))}
-      </div>
-      <Section title="Latest comparisons" href="/comparisons">
+      </div>}
+      {perspectives.length > 0 && <Section title="Perspectives" href="/perspectives">
+        <Cards items={perspectives.slice(0, 6)} />
+      </Section>}
+      {has(comps) && <Section title="Latest comparisons" href="/comparisons">
         <Cards items={comps.slice(0, 6)} />
-      </Section>
-      {show && (
+      </Section>}
+      {show && has(gaps) && (
         <Section title="Gaps worth exploring" href="/gaps">
           <Cards items={gaps.slice(0, 6)} />
         </Section>
       )}
-      <Section title="Startups worth knowing" href="/discover">
-        <Radar
-          items={companies
-            .filter((c) => !cat || c.category === cat)
-            .slice(0, 6)}
-        />
-      </Section>
+      {has(radar) && <Section title="Startups worth knowing" href="/discover">
+        <Radar items={radar.slice(0, 6)} />
+      </Section>}
       {cfg.funding && (
         <section className="funding-banner">
           <div>
@@ -439,11 +458,9 @@ export async function Home({ cat }: { cat?: string }) {
           </a>
         </section>
       )}
-      <Section title="Startup breakdowns" href="/breakdowns">
-        <Cards
-          items={items.filter((s) => s.kind === "Breakdown").slice(0, 6)}
-        />
-      </Section>
+      {has(breakdowns) && <Section title="Startup breakdowns" href="/breakdowns">
+        <Cards items={breakdowns.slice(0, 6)} />
+      </Section>}
       <section className="promo">
         <div>
           <h2>Stay one week ahead.</h2>Daily discoveries and independent
@@ -522,6 +539,13 @@ export async function Reader({ s }: { s: Story }) {
           ).data?.map((x) => x.gap)
         : ["creators"]
       : [];
+  if (data?.post)
+    return (
+      <>
+        <Track event={s.kind} subject={s.id} category={s.category} />
+        <PostPage story={s} post={data.post} save={<Action op="bookmark" id={s.id} next={next} remove={saved.includes(s.id)}>{saved.includes(s.id) ? "Unsave" : "Save"}</Action>} />
+      </>
+    );
   return (
     <div className="article-layout">
       {data ? (

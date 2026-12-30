@@ -1,9 +1,9 @@
 import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 const elements = new Set(
-  "svg g path rect circle ellipse line polyline polygon title desc defs clipPath".split(" "),
+  "svg g path rect circle ellipse line polyline polygon title desc defs clipPath text".split(" "),
 );
 const attrs = new Set(
-  "xmlns viewBox width height x y x1 y1 x2 y2 d points cx cy r rx ry fill fill-rule fill-opacity stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-miterlimit stroke-dasharray clip-rule clip-path opacity transform preserveAspectRatio role aria-label class id".split(
+  "xmlns viewBox width height x y x1 y1 x2 y2 d points cx cy r rx ry fill fill-rule fill-opacity stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-miterlimit stroke-dasharray clip-rule clip-path opacity transform preserveAspectRatio role aria-label class id text-anchor font-size font-weight pathLength".split(
     " ",
   ),
 );

@@ -74,6 +74,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     s?.seo_description ||
     s?.summary ||
     "Discover startups. Understand their edge. Find the gaps.";
+  const images = s?.hero && s.cover
+    ? [{ url: `${base}/share/${s.slug}.png?v=${s.cover.slice(-12, -4)}`, width: 1200, height: 630, alt: `${s.title}. ${s.hero.alt}` }]
+    : undefined;
   const canonical = base + "/" + path.map(encodeURIComponent).join("/");
   const index =
     !privatePages.includes(p) &&
@@ -88,8 +91,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonical,
       type: s ? "article" : "website",
+      ...(images && { images }),
     },
-    twitter: { card: "summary", title: name, description },
+    twitter: images
+      ? { card: "summary_large_image", title: name, description, images }
+      : { card: "summary", title: name, description },
   };
 }
 function Structured({ s }: { s?: Story }) {
@@ -104,6 +110,12 @@ function Structured({ s }: { s?: Story }) {
             description: s.summary,
             datePublished: s.published_at,
             url,
+            ...(s.author && {
+              author: { "@type": s.author.type, name: s.author.name },
+              publisher: { "@type": "Organization", name: "W", url: base },
+              mainEntityOfPage: url,
+              ...(s.cover && { image: `${base}/share/${s.slug}.png` }),
+            }),
           },
           {
             "@type": "BreadcrumbList",

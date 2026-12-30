@@ -2,8 +2,9 @@ import { cache } from "react";
 import { context, database, publicContext, signed, signedPublic } from "./db";
 import { performance } from "node:perf_hooks";
 import { unstable_cache } from "next/cache";
+import { isPost, postSchema, type Post } from "./post";
 import { articleV2Schema, bodySchema, type ArticleV2, type Body as LegacyBody } from "../supabase/functions/process-content-jobs/schema";
-export type Body = LegacyBody & { article_v2?: ArticleV2 };
+export type Body = LegacyBody & { article_v2?: ArticleV2; post?: Post };
 export type Story = {
   id: string;
   slug: string;
@@ -18,6 +19,8 @@ export type Story = {
   seo_description?: string;
   featured?: boolean;
   tags?: string[];
+  hero?: Post["hero"];
+  author?: Post["author"];
 };
 export type Company = {
   name: string;
@@ -27,7 +30,13 @@ export type Company = {
   logo?: string;
 };
 export const fields =
-  "id,slug,title,kind,summary,category,domains,cover,published_at,seo_title,seo_description,featured,tags";
+  "id,slug,title,kind,summary,category,domains,cover,published_at,seo_title,seo_description,featured,tags,story_article_v2(hero:payload->hero,author:payload->author)";
+// Block posts carry their hero drawing and author, so cards and metadata can use them.
+function toStory(row: unknown): Story {
+  const { story_article_v2: extra, ...story } = row as Story & { story_article_v2?: { hero?: unknown; author?: unknown } | null };
+  const hero = postSchema.shape.hero.safeParse(extra?.hero), author = postSchema.shape.author.safeParse(extra?.author);
+  return { ...story, ...(hero.success && author.success ? { hero: hero.data, author: author.data } : {}) };
+}
 export const pathFor = (s: Story) =>
   (s.kind === "Gap" ? "/gaps/" : "/articles/") + s.slug;
 export const library = cache(async () => {
@@ -62,7 +71,7 @@ export const library = cache(async () => {
     user ? db.from("follows").select("domain").eq("user_id", user.id) : null,
   ]);
   return {
-    stories: stories.data as Story[],
+    stories: stories.data.map(toStory),
     companies: await Promise.all(
       companies.data.map(
         async (c) =>
@@ -93,8 +102,8 @@ export const publicLibrary = cache(async () => {
       storyQuery.throwOnError(),
       publicDb.from("companies").select("domain,name,category,description,visible,company_assets(path)").eq("visible", true).limit(500).throwOnError(),
     ]);
-    return { stories: stories.data as Story[], companies: companies.data };
-  }, ["public-editorial-feed-v1"], { revalidate: 3600, tags: ["public-editorial"] });
+    return { stories: stories.data.map(toStory), companies: companies.data };
+  }, ["public-editorial-feed-v2"], { revalidate: 3600, tags: ["public-editorial"] });
   const { stories, companies: companyRows } = await readPublicFeed(includePublicGaps);
   const result = {
     stories,
@@ -111,8 +120,9 @@ export const findStory = cache(async (slug: string) => {
   const { db } = await publicContext();
   if (!db) return (await library()).stories.find((s) => s.slug === slug);
   const readStory = unstable_cache(async (storySlug: string) => {
-    return (await database().from("stories").select(fields).eq("slug", storySlug).eq("status", "published").lte("published_at", new Date().toISOString()).maybeSingle().throwOnError()).data as Story | null;
-  }, ["public-story-teaser-v1", slug], { revalidate: 3600, tags: ["public-editorial"] });
+    const { data } = await database().from("stories").select(fields).eq("slug", storySlug).eq("status", "published").lte("published_at", new Date().toISOString()).maybeSingle().throwOnError();
+    return data && toStory(data);
+  }, ["public-story-teaser-v2", slug], { revalidate: 3600, tags: ["public-editorial"] });
   return readStory(slug);
 });
 export async function body(id: string, preview = false): Promise<Body | null> {
@@ -135,7 +145,7 @@ export async function body(id: string, preview = false): Promise<Body | null> {
         sections: data.sections || [],
         refs: data.refs || [],
         matrix: data.matrix || [],
-        ...(articleV2 ? { article_v2: articleV2Schema.parse(articleV2) } : {}),
+        ...(isPost(articleV2) ? { post: postSchema.parse(articleV2) } : articleV2 ? { article_v2: articleV2Schema.parse(articleV2) } : {}),
       };
   if (process.env.PERFORMANCE_LOGS === "1") console.info("[perf]", JSON.stringify({ area: "protected_body", duration_ms: Math.round((performance.now() - started) * 10) / 10, allowed: true }));
   return result;

@@ -5,6 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { performance } from "node:perf_hooks";
 import { staff } from "../../lib/db";
 import { sanitize } from "../../lib/svg";
+import { isPost, plainRefs, plainSections, postSchema } from "../../lib/post";
 import { checks, statuses, planNames } from "../../lib/policy";
 import {
   domain,
@@ -71,15 +72,19 @@ export async function change(f: FormData) {
       const status = z
         .enum(["draft", "review", "scheduled", "published", "archived"])
         .parse(get("status"));
+      const id = get("id") ? z.uuid().parse(get("id")) : null;
+      // Studio can't edit a block post's body, so it always keeps the stored one.
+      const stored = id ? (await db.from("story_article_v2").select("payload").eq("story", id).maybeSingle().throwOnError()).data?.payload : null;
+      const post = isPost(stored) ? postSchema.parse(stored) : null;
       const parsed = editorial.parse({
         ...Object.fromEntries(f),
         tags: list("tags"),
-        sections: JSON.parse(get("sections")),
-        matrix: JSON.parse(get("matrix")),
-        refs: JSON.parse(get("refs")),
+        sections: post ? plainSections(post) : JSON.parse(get("sections")),
+        matrix: post ? [] : JSON.parse(get("matrix")),
+        refs: post ? plainRefs(post) : JSON.parse(get("refs")),
         article_v2: undefined,
       });
-      const articleV2Text = get("article_v2");
+      const articleV2Text = post ? "" : get("article_v2");
       const articleV2 = articleV2Text
         ? articleV2Schema.parse(JSON.parse(articleV2Text))
         : null;
@@ -97,7 +102,6 @@ export async function change(f: FormData) {
         if (sourceIds(articleV2).some((sourceId) => !validSources.has(sourceId)))
           throw Error("Article V2 contains a citation that is missing from its references");
       }
-      const id = get("id") ? z.uuid().parse(get("id")) : null;
       const approved = checks.every((_, i) => f.has("check" + i));
       const existingStory = id ? (await db.from("stories").select("status").eq("id",id).single().throwOnError()).data : null;
       const publishNow = ["scheduled", "published"].includes(status) && (existingStory?.status !== "published" || f.has("publish_update"));

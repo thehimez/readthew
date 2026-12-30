@@ -29,6 +29,7 @@ import { ContentTable } from "./content-table";
 import { EditorShell } from "./editor-shell";
 import { FormFeedback, SaveButton } from "./form-feedback";
 import { ArticleV2 } from "../article-v2";
+import { PostPage } from "../post";
 import { LibraryScreen } from "./library-screen";
 import { InboxScreen } from "./inbox-screen";
 import { QueuePage } from "./queue-page";
@@ -643,7 +644,7 @@ async function Workspace({ tab, id, section = "", error = "", analyticsView = "A
         {s && data && (
           <details className="card">
             <summary>Preview with the public article renderer</summary>
-            <ArticleV2 story={s} body={data} companies={logos.data || []} />
+            {data.post ? <PostPage story={s} post={data.post} /> : <ArticleV2 story={s} body={data} companies={logos.data || []} />}
           </details>
         )}
         <Form tab={tab} op="story" id={id} error={error} submit={s?.status === "published" ? "Save draft changes" : "Save changes"}>
@@ -683,8 +684,8 @@ async function Workspace({ tab, id, section = "", error = "", analyticsView = "A
           </label>
           <Check name="clear" label="Use automatic cover" />
           <Check name="featured" value={s?.featured} />
-          <Fields initial={data} />
-          {s?.kind !== "Gap" && <Area name="article_v2" rows={22} value={data?.article_v2 ? JSON.stringify(data.article_v2, null, 2) : ""} />}
+          {data?.post ? <p className="note">This post was designed with Claude Code. Edit its details here. To change the article body, sources or drawings, ask Claude Code.</p> : <Fields initial={data} />}
+          {s?.kind !== "Gap" && !data?.post && <Area name="article_v2" rows={22} value={data?.article_v2 ? JSON.stringify(data.article_v2, null, 2) : ""} />}
           <Area name="notes" value={s?.notes} />
           {s?.kind !== "Gap" && (
             <fieldset>
