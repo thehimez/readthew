@@ -59,7 +59,7 @@ async function save(doc: Doc, status: "draft" | "published") {
 async function refresh(site: string) {
   const at = Date.now();
   const response = await fetch(new URL("/refresh", site), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ at, proof: refreshProof(at) }) });
-  console.log(response.ok ? "Site refreshed" : `Saved, but the site was not refreshed (${response.status}). It can take up to an hour to show.`);
+  console.log(response.ok ? "Site refreshed" : `Saved, but the site was not refreshed (${response.status}). Run: vercel cache invalidate --tag public-editorial --yes`);
 }
 async function main() {
   if (command === "check") {

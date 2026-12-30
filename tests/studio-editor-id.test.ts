@@ -14,7 +14,7 @@ test("Studio editor only accepts UUIDs for edit mode", () => {
   assert.deepEqual(resolveStudioEditorId("not-a-uuid"), { mode: "invalid" });
 });
 
-test("editor page queries existing stories only in edit mode and offers a blank draft form", () => {
+test("editor page queries existing stories only in edit mode and offers a starter document", () => {
   const page = readFileSync("app/studio/page.tsx", "utf8");
   const start = page.indexOf('if (tab === "Editor")');
   const end = page.indexOf('if (tab === "Calendar")', start);
@@ -24,7 +24,7 @@ test("editor page queries existing stories only in edit mode and offers a blank 
   assert.match(editor, /\.eq\("id", editorId\.id\)/);
   assert.match(editor, /lookup\.is\("deleted_at", null\)/);
   assert.match(editor, /if \(s\) \{[\s\S]*?data = await body\(s\.id, true\)/);
-  assert.match(editor, /value=\{s\?\.kind \|\| "Comparison"\}/);
-  assert.match(editor, /value=\{s\?\.status \|\| "draft"\}/);
+  assert.match(editor, /!s \|\| !data \? starter/);
+  assert.match(editor, /status=\{s\?\.status \|\| "draft"\}/);
   assert.match(editor, /Return to content/);
 });

@@ -5,13 +5,10 @@ import { revalidatePath, updateTag } from "next/cache";
 import { performance } from "node:perf_hooks";
 import { staff } from "../../lib/db";
 import { sanitize } from "../../lib/svg";
-import { isPost, plainRefs, plainSections, postSchema } from "../../lib/post";
-import { checks, statuses, planNames } from "../../lib/policy";
+import { statuses, planNames } from "../../lib/policy";
 import {
   domain,
   filename,
-  editorial,
-  articleV2Schema,
   kinds,
 } from "../../supabase/functions/process-content-jobs/schema";
 const text = z.string().trim().min(1).max(4000),
@@ -21,10 +18,9 @@ export async function change(f: FormData) {
   const op = String(f.get("op")),
     u = user.id;
   if (
-    (role === "contributor" && op !== "story") ||
+    role === "contributor" ||
     (role !== "owner" &&
       ![
-        "story",
         "company",
         "asset",
         "source",
@@ -39,11 +35,6 @@ export async function change(f: FormData) {
   )
     throw Error("Forbidden");
   const get = (k: string) => String(f.get(k) ?? "").trim();
-  const list = (k: string) =>
-    get(k)
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
   const file = f.get("file");
   let tab = get("tab"),
     edit = "";
@@ -68,99 +59,6 @@ export async function change(f: FormData) {
       if (operation === "duplicate") edit = (await db.rpc("studio_duplicate_story", { p_story: storyId, p_actor: u }).throwOnError()).data;
       tab = operation === "version" ? "Editor" : "Content";
       if (operation !== "duplicate") edit = storyId;
-    } else if (op === "story") {
-      const status = z
-        .enum(["draft", "review", "scheduled", "published", "archived"])
-        .parse(get("status"));
-      const id = get("id") ? z.uuid().parse(get("id")) : null;
-      // Studio can't edit a block post's body, so it always keeps the stored one.
-      const stored = id ? (await db.from("story_article_v2").select("payload").eq("story", id).maybeSingle().throwOnError()).data?.payload : null;
-      const post = isPost(stored) ? postSchema.parse(stored) : null;
-      const parsed = editorial.parse({
-        ...Object.fromEntries(f),
-        tags: list("tags"),
-        sections: post ? plainSections(post) : JSON.parse(get("sections")),
-        matrix: post ? [] : JSON.parse(get("matrix")),
-        refs: post ? plainRefs(post) : JSON.parse(get("refs")),
-        article_v2: undefined,
-      });
-      const articleV2Text = post ? "" : get("article_v2");
-      const articleV2 = articleV2Text
-        ? articleV2Schema.parse(JSON.parse(articleV2Text))
-        : null;
-      if (articleV2) {
-        const validSources = new Set(parsed.refs.map((_, i) => `ref-${i + 1}`));
-        const sourceIds = (value: unknown): string[] => {
-          if (Array.isArray(value)) return value.flatMap(sourceIds);
-          if (!value || typeof value !== "object") return [];
-          const record = value as Record<string, unknown>;
-          return [
-            ...(Array.isArray(record.source_ids) ? record.source_ids.filter((x): x is string => typeof x === "string") : []),
-            ...Object.entries(record).filter(([key]) => key !== "source_ids").flatMap(([, child]) => sourceIds(child)),
-          ];
-        };
-        if (sourceIds(articleV2).some((sourceId) => !validSources.has(sourceId)))
-          throw Error("Article V2 contains a citation that is missing from its references");
-      }
-      const approved = checks.every((_, i) => f.has("check" + i));
-      const existingStory = id ? (await db.from("stories").select("status").eq("id",id).single().throwOnError()).data : null;
-      const publishNow = ["scheduled", "published"].includes(status) && (existingStory?.status !== "published" || f.has("publish_update"));
-      if (publishNow && !approved)
-        throw Error("Complete the review checklist");
-      let cover = id
-        ? (await db.from("stories").select("cover").eq("id", id).single()).data
-            ?.cover
-        : null;
-      if (f.has("clear")) cover = null;
-      if (file instanceof File && file.size) {
-        if (
-          file.size > 3500000 ||
-          !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-        )
-          throw Error("Invalid cover");
-        const bytes = Buffer.from(await file.arrayBuffer());
-        if (
-          ![
-            bytes.toString("hex", 0, 8) === "89504e470d0a1a0a",
-            bytes.toString("hex", 0, 3) === "ffd8ff",
-            bytes.toString("ascii", 0, 4) === "RIFF" &&
-              bytes.toString("ascii", 8, 12) === "WEBP",
-          ].some(Boolean)
-        )
-          throw Error("Invalid image");
-        cover = crypto.randomUUID();
-        const upload = await db.storage
-          .from("covers")
-          .upload(cover, bytes, { contentType: file.type });
-        if (upload.error) throw Error("Upload failed");
-      }
-      const d = {
-        ...parsed,
-        article_v2: articleV2,
-        id,
-        cover,
-        domains: [...new Set(list("domains").map(domain))],
-        slug: z
-          .string()
-          .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-          .parse(get("slug")),
-        gaps: z.array(z.uuid()).parse(f.getAll("gaps")),
-        status: existingStory?.status === "published" && status === "published" && !f.has("publish_update") ? "draft" : status,
-        approved,
-        published_at:
-          status === "scheduled"
-            ? new Date(get("published_at")).toISOString()
-            : null,
-        featured: f.has("featured"),
-      };
-      if (existingStory?.status === "published" && status === "published" && !f.has("publish_update")) {
-        d.status = "draft";
-        d.published_at = null;
-      }
-      if (id) await db.rpc("studio_save_version", { p_story: id, p_actor: u, p_reason: "Before editor save" }).throwOnError();
-      const { data } = await db.rpc("save_story", { d, u }).throwOnError();
-      edit = data;
-      tab = "Editor";
     } else if (op === "submit") {
       const submission = z.object({
         request_id: z.uuid().optional(),
@@ -390,7 +288,7 @@ export async function change(f: FormData) {
   const status = op === "delete-job"
     ? get("delete_related") === "on" ? "related-deleted" : "history-only"
     : op === "story-lifecycle" ? get("lifecycle") : get("status");
-  if (["story", "story-lifecycle", "story-lifecycle-bulk"].includes(op)) {
+  if (["story-lifecycle", "story-lifecycle-bulk"].includes(op)) {
     updateTag("public-editorial");
     revalidatePath("/sitemap.xml");
   }

@@ -10,7 +10,8 @@ Posts live in Supabase. A post is one JSON file while you work on it, then one d
 2. Write `posts/<slug>.json` and run `npx tsx scripts/post.ts check posts/<slug>.json`.
 3. Show a local preview on desktop, mobile and dark mode. Use a local Supabase, never the hosted one.
 4. `save` stores a draft. `publish` makes it live. Both write to a real database, so ask the owner before running either against the hosted one.
-5. To change a post later, run `pull <slug>` first. Titles and summaries may have been edited in Studio.
+5. After publishing, check the homepage, Perspectives and the post itself. If the tool says the site was not refreshed, run `vercel cache invalidate --tag public-editorial --yes`.
+6. To change a post later, run `pull <slug>` first. Titles and summaries may have been edited in Studio.
 
 The commands are at the top of `scripts/post.ts`. The exact format is in `lib/post.ts`.
 

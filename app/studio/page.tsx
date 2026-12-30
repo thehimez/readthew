@@ -1,13 +1,13 @@
-import { Fields } from "./fields";
+import { JsonEditor } from "./json-editor";
+import { starter, writeDocument } from "../../lib/story-document";
 import { resolveStudioEditorId } from "../../lib/studio-editor-id";
 import { AssetUpload } from "./asset-upload";
 import { ContentEngineForm, EngineHero, LaunchBanner } from "./content-engine-form";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { context, observedStaff, staff, signed, sample } from "../../lib/db";
-import { body } from "../../lib/content";
+import { body, pathFor } from "../../lib/content";
 import {
-  checks,
   editorTabs,
   ownerTabs,
   statuses,
@@ -15,7 +15,6 @@ import {
 import { promptText } from "../../lib/prompt";
 import {
   filename,
-  kinds,
 } from "../../supabase/functions/process-content-jobs/schema";
 import { Logo, Prose } from "../ui";
 import { Copy, Refresh, ThemeToggle } from "../client";
@@ -26,10 +25,7 @@ import { ModeSwitch } from "./mode-switch";
 import { AnalyticsChart } from "./analytics-chart";
 import { AppearanceControls } from "./appearance-controls";
 import { ContentTable } from "./content-table";
-import { EditorShell } from "./editor-shell";
 import { FormFeedback, SaveButton } from "./form-feedback";
-import { ArticleV2 } from "../article-v2";
-import { PostPage } from "../post";
 import { LibraryScreen } from "./library-screen";
 import { InboxScreen } from "./inbox-screen";
 import { QueuePage } from "./queue-page";
@@ -616,126 +612,29 @@ async function Workspace({ tab, id, section = "", error = "", analyticsView = "A
         editorError = "The story details loaded, but its content could not be read. Please retry or return to Content.";
       }
     }
-    if (editorError) return <EditorShell id="" title="Story unavailable" slug="" kind="Article" status="Error" versions={0}><div className="card stack" role="alert"><h2>Could not open this story</h2><p>{editorError}</p><div className="row"><Link className="btn" href={href("Content")}>Return to content</Link>{editorId.mode === "edit" && <Link className="btn" href={href("Editor", editorId.id)}>Retry</Link>}</div></div></EditorShell>;
-    const versionQuery = s ? await db.from("story_versions").select("id,version_number,reason,created_at,snapshot").eq("story",s.id).order("version_number",{ascending:false}) : null;
-    const versionRows = versionQuery?.error ? [] : versionQuery?.data || [];
-    const logos = await db
-      .from("companies")
-      .select("domain,name,category,description,company_assets(filename,path)")
-      .in("domain", s?.domains?.length ? s.domains : ["invalid"]);
+    if (editorError) return <div className="card stack" role="alert"><h2>Could not open this story</h2><p>{editorError}</p><div className="row"><Link className="btn" href={href("Content")}>Return to content</Link>{editorId.mode === "edit" && <Link className="btn" href={href("Editor", editorId.id)}>Retry</Link>}</div></div>;
+    const live = s ? ["published", "scheduled"].includes(s.status) : false;
+    const draft = s && live
+      ? (await db.from("story_versions").select("snapshot").eq("story", s.id).eq("reason", "Unpublished changes").order("version_number", { ascending: false }).limit(1).maybeSingle()).data?.snapshot as { text: string; base: string } | undefined
+      : undefined;
+    const current = !!draft && Date.parse(draft.base) === Date.parse(s.updated_at);
+    const companies = s?.domains?.length
+      ? await Promise.all(((await db.from("companies").select("domain,name,category,description,company_assets(path)").in("domain", s.domains)).data || []).map(async (c) => ({ ...c, logo: await signed("logos", (c.company_assets as unknown as { path: string } | null)?.path) })))
+      : [];
     return (
-      <EditorShell id={s?.id || ""} title={s?.title || "New story"} slug={s?.slug || ""} kind={s?.kind || "Article"} status={s?.status || "Draft"} versions={versionRows.length}>
-      <div id="editor-panel-Story" className="editor-section-panel">
-        {logos.data?.map(async (c) => {
-          const a = c.company_assets as unknown as {
-            path: string;
-            filename: string;
-          } | null;
-          const url = await signed("logos", a?.path);
-          return (
-            <div className="row" key={c.domain}>
-              {url && <img width={54} src={url} alt={c.domain} />}
-              <Link href={href("Company assets", c.domain)}>
-                {filename(c.domain)} · {a ? "Found in database" : "Missing SVG"}
-              </Link>
-            </div>
-          );
-        })}
-        {s && data && (
-          <details className="card">
-            <summary>Preview with the public article renderer</summary>
-            {data.post ? <PostPage story={s} post={data.post} /> : <ArticleV2 story={s} body={data} companies={logos.data || []} />}
-          </details>
-        )}
-        <Form tab={tab} op="story" id={id} error={error} submit={s?.status === "published" ? "Save draft changes" : "Save changes"}>
-          <Select name="kind" values={s ? [s.kind] : kinds} value={s?.kind || "Comparison"} />
-          {[
-            "title",
-            "slug",
-            "category",
-            "summary",
-            "seo_title",
-            "seo_description",
-          ].map((k) => (
-            <Input
-              key={k}
-              name={k}
-              value={s?.[k]}
-              required={!k.startsWith("seo")}
-            />
-          ))}
-          <Input name="tags" value={s?.tags?.join(", ")} required={false} />
-          <Input
-            name="domains"
-            value={s?.domains?.join(", ")}
-            required={false}
-          />
-          <p>
-            Comma-separated company domains. Add companies before linking. Logos
-            form the automatic cover.
-          </p>
-          <label>
-            Custom cover
-            <input
-              type="file"
-              name="file"
-              accept="image/png,image/jpeg,image/webp"
-            />
-          </label>
-          <Check name="clear" label="Use automatic cover" />
-          <Check name="featured" value={s?.featured} />
-          {data?.post ? <p className="note">This post was designed with Claude Code. Edit its details here. To change the article body, sources or drawings, ask Claude Code.</p> : <Fields initial={data} />}
-          {s?.kind !== "Gap" && !data?.post && <Area name="article_v2" rows={22} value={data?.article_v2 ? JSON.stringify(data.article_v2, null, 2) : ""} />}
-          <Area name="notes" value={s?.notes} />
-          {s?.kind !== "Gap" && (
-            <fieldset>
-              <legend>Related market gaps</legend>
-              {rows
-                .filter((x) => x.kind === "Gap")
-                .map((x) => (
-                  <label key={x.id}>
-                    <input
-                      type="checkbox"
-                      value={x.id}
-                      name="gaps"
-                      defaultChecked={s?.story_gap_links.some(
-                        (l: { gap: string }) => l.gap === x.id,
-                      )}
-                    />
-                    {x.title}
-                  </label>
-                ))}
-            </fieldset>
-          )}
-          {checks.map((x, i) => (
-            <Check key={x} name={"check" + i} label={x} required />
-          ))}
-          {s?.status === "published" && <Check name="publish_update" label="Publish these edits to the live article now" />}
-          <Select
-            name="status"
-            values={
-              contributor
-                ? ["draft", "review"]
-                : ["draft", "review", "scheduled", "published", "archived"]
-            }
-            value={s?.status || "draft"}
-          />
-          <Input
-            name="published_at"
-            type="datetime-local"
-            required={false}
-            value={s?.published_at?.slice(0, 16)}
-          />
-          <p>Saving edits to a published article keeps them as a draft. Select the explicit live update checkbox to publish changes; all review checks and company logos are required. Scheduled dates are entered in your configured timezone.</p>
-        </Form>
-      </div>
-      <div id="editor-panel-Comparison" className="card editor-section-panel"><h2>Comparison table</h2><p>Comparison data is stored as structured rows and rendered in the public article preview.</p>{data?.matrix?.length ? <pre>{JSON.stringify(data.matrix,null,2)}</pre> : <p className="empty">No comparison matrix for this story.</p>}</div>
-      <div id="editor-panel-Gaps" className="card editor-section-panel"><h2>Linked market gaps</h2>{s?.kind==="Gap"?<p>This story is itself a market gap. Manage related gaps from the comparison story editor.</p>:s?.story_gap_links?.length?<div className="stack">{s.story_gap_links.map((link:{gap:string},index:number)=><p className="listrow" key={`${link.gap}-${index}`}>Linked market gap record · {link.gap}</p>)}</div>:<p>No market gaps are linked to this story. Select gap links in Story details to associate records.</p>}</div>
-      <div id="editor-panel-Sources" className="card editor-section-panel"><h2>Sources & evidence</h2>{data?.refs?.length ? data.refs.map((ref,index)=><div className="listrow" key={index}><strong>{index+1}. {ref.title}</strong><a href={ref.url} target="_blank" rel="noreferrer">Open source</a></div>) : <p>No references attached.</p>}<p>To edit citations, update references in the story editing form.</p></div>
-      <div id="editor-panel-SEO" className="card editor-section-panel"><h2>SEO & metadata</h2><p>Slug, tags, summary, category and cover fields are in the story details form above.</p></div>
-      <div id="editor-panel-Review" className="card editor-section-panel"><h2>Review checklist</h2><p>Complete all checklist items before scheduling or publishing. Company logos must be present.</p><ul>{checks.map(item=><li key={item}>{item}</li>)}</ul></div>
-      <div id="editor-panel-Versions" className="card editor-section-panel"><div className="row between"><div><h2>Version history</h2><p>Snapshots preserved for this story.</p></div>{id&&versionQuery&&!versionQuery.error&&<Form tab="Editor" op="story-lifecycle" id={id}><input type="hidden" name="lifecycle" value="version"/><input type="hidden" name="reason" value="Manual save from editor"/>Save version</Form>}</div>{versionQuery?.error?<div className="note warn"><AlertTriangle size={18}/> Version history requires the Studio lifecycle migration.</div>:versionRows.length?versionRows.map((version)=><details className="version-history-item" key={version.id}><summary>Version {version.version_number} · {version.reason} · {new Date(version.created_at).toLocaleString()}</summary><pre>{JSON.stringify(version.snapshot,null,2)}</pre></details>):<div className="empty"><h3>No saved versions</h3><p>Save a version before making a major edit to preserve a snapshot.</p></div>}</div>
-      </EditorShell>
+      <JsonEditor
+        key={`${s?.id || "new"}:${s?.updated_at || ""}`}
+        id={s?.id || null}
+        status={s?.status || "draft"}
+        base={s?.updated_at || null}
+        initial={!s || !data ? starter : current ? draft.text : writeDocument(s, data)}
+        hasDraft={current}
+        olderDraft={draft && !current ? draft.text : null}
+        publicPath={s ? pathFor(s) : null}
+        publishedAt={s?.published_at || undefined}
+        companies={companies}
+        canPublish={!contributor}
+      />
     );
   }
   if (tab === "Calendar") {

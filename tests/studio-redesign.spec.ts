@@ -31,10 +31,8 @@ test("new and invalid story editor links stay inside the Studio shell", async ({
   await page.goto("/studio?tab=Editor&id=");
   test.skip((await page.locator(".studio-side").count()) === 0, "requires local authenticated Supabase fixture");
   await expect(page.locator(".studio-crumb")).toContainText("Editor");
-  await expect(page.locator(".editor-toolbar")).toContainText("New story");
-  await expect(page.locator('input[name="id"]')).toHaveValue("");
-  await expect(page.locator('select[name="kind"]')).toHaveValue("Comparison");
-  await expect(page.locator('select[name="status"]')).toHaveValue("draft");
+  await expect(page.locator(".editor-toolbar")).toContainText("draft");
+  await expect(page.getByLabel("Story code in JSON")).toHaveValue(/"format": "blocks"/);
 
   await page.goto("/studio?tab=Editor&id=not-a-uuid");
   await expect(page.locator(".studio-side")).toBeVisible();
