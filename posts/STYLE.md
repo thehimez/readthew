@@ -2,7 +2,11 @@
 
 Posts live in Supabase. A post is one JSON file while you work on it, then one database entry. No deploy is needed unless the post needs a new block type.
 
-`boring-business-ideas-india-start-with-a-job.json` is the reference. Copy its structure and drawing style.
+`querio-vs-tableau-data-rules-in-github.json` is the reference for a post about companies. `boring-business-ideas-india-start-with-a-job.json` is the reference for a post about ideas. Copy their structure and drawing style.
+
+## Who reads W
+
+Teenagers and Gen Z who want to build something, many of them in India. They read on a phone and leave when they get bored. Every post must be colourful, quick to scan, and leave them with a startup idea they could try.
 
 ## Steps
 
@@ -17,11 +21,19 @@ The commands are at the top of `scripts/post.ts`. The exact format is in `lib/po
 
 ## Shape of a post
 
-Hero drawing, then a short opening with no heading, then sections. A good order is: the hook, the ideas (`cards`), how to do it (`path`, then `steps`), the W recommendation, a `timeline`, the honest risks (`list`), and a closing `question` and `note`.
+Hero drawing, then a short opening with no heading, then sections. A good order is: the hook, the key numbers (`facts`), the idea in one box (`callout`), a `quiz`, the comparison (`versus`) or the ideas (`cards`), how it works (`path`), the W recommendation, **the gap worth knowing** with `steps` to test it, the honest risks (`list`), and a closing `question` and `note`.
+
+- Never put more than three paragraphs in a row. Break them up with a coloured block, a drawing or a list.
+- Give every section heading an `icon`, except the W recommendation.
+- Give the hero a `tone`, usually `green`.
 
 | Block | Use it for |
 |---|---|
 | `p` | A paragraph |
+| `facts` | 2 to 4 coloured tiles with one big number or date each, 14 characters at most. The founding year goes here |
+| `callout` | One coloured box for the big idea or the gap |
+| `versus` | Two companies side by side. `left` and `right` must match the saved company names, so their logos show |
+| `quiz` | One quick question with 2 to 4 answers. Exactly one has `"correct": true`. Every answer needs a `reply` |
 | `cards` | Items compared across 2 to 4 columns. A table on desktop, cards on mobile |
 | `path` | 2 to 5 very short steps on a thread. 22 characters each at most |
 | `steps`, `list`, `timeline` | Numbered steps, bullets, stages over time |
@@ -29,7 +41,10 @@ Hero drawing, then a short opening with no heading, then sections. A good order 
 | `question`, `note` | The closing question, and the disclaimer |
 
 - Set `recommended: true` on one section at most. It becomes the "W Recommends" box.
-- Text allows only `**bold**` and `[1]`. `[1]` links to source 1. Every source must be cited.
+- Tones: `green`, `orange`, `dark`, `peach`, `plain`. Mix them. Don't put two boxes of the same colour next to each other.
+- Icons: `alert`, `bolt`, `brain`, `calendar`, `chat`, `check`, `code`, `crown`, `database`, `eye`, `file`, `fire`, `flag`, `globe`, `heart`, `lightbulb`, `lock`, `money`, `puzzle`, `rocket`, `search`, `shop`, `star`, `target`, `trophy`, `users`.
+- `==words==` highlights them. Studio's Highlight button does the same. Highlight the one line in each section that a skimmer must see, and the founding year in a comparison. A few words each, never a whole paragraph.
+- Text allows only `**bold**`, `==highlight==` and `[1]`. `[1]` links to source 1. Every source must be cited.
 
 ## Companies and logos
 
@@ -46,6 +61,7 @@ For each main company:
 2. Run `npx tsx scripts/company.ts check <website> --name="<name>" --logo=<link or file>`, look at the logo, and show it in the preview message.
 3. After the owner approves, run `save`. It writes to the real database. The full command is at the top of `scripts/company.ts`.
 
+- List the main companies in the post file, in order: `"companies": ["querio.ai", "tableau.com"]`. Their logos appear under the title. Save the companies before saving the post.
 - The file is named `<company>_<extension>.svg` from the website: `razorpay.com` is `razorpay_com.svg`, `querio.ai` is `querio_ai.svg`, `hdfcbank.co.in` is `hdfcbank_co_in.svg`. The tool and Studio's Library both do this.
 - SVG only, under 500 KB. If a link is not an SVG, or the tool refuses the file, tell the owner and ask for another. Don't convert, trace or redraw a logo.
 
@@ -55,13 +71,14 @@ W's edge is finding startups before most people hear about them, and showing wha
 
 **Decide if the date is the hook.** Research these three things yourself, even if the brief already suggests a hook:
 
-1. **Is it new?** Launched within about the last 12 months, with a source for the date.
+1. **Is it new?** Launched within about the last 12 months, with a source for the date. A startup founded in the last three years is still young: use the year ("Founded in 2024"), and don't say it "just launched".
 2. **Is it still little known?** Few users, little press coverage, or still in beta or on a waitlist.
 3. **Does the idea have potential?** It solves a real problem, does something the big company doesn't, and there is some sign that people want it.
 
 - All three are yes: lead with the date.
 - New, but already well known: lead with what it does differently. Give the date in the opening.
-- Little known, but not new: lead with the idea or the problem it solves. Don't call it new.
+- Young, but not brand new: lead with the founding year against something bigger, like "Founded in 2024. Coming for a $15.7 Billion Giant."
+- Little known and older: lead with the idea or the problem it solves. Don't call it new.
 - Weak potential: don't use the date to make it look exciting. Tell the owner why, and suggest another angle or another startup.
 
 In the plan, tell the owner in one or two lines which hook you chose and why. "Potential" is W's opinion, so write it as "we think", with the reason.
@@ -78,7 +95,7 @@ Then put it in the post:
 
 1. **Title or summary**: the hook you chose. If it is the date, add the one different thing. For example: "This startup launched six months ago. It does one thing <big company> doesn't."
 2. **Opening paragraph**: the exact launch month and year, and how far it has reached.
-3. **Comparison** (`cards`): include rows for "Launched" and "Reached so far" for both companies.
+3. **Comparison** (`versus`): include "Started" and "How far it's got" for both companies.
 4. **Closing**: the opening for the reader, and what to watch next.
 
 - "Six months ago" goes out of date. If the title or summary uses an age, the opening must give the exact month and year, and "as of <month year>" for reach. Work out the age from the publishing date, not from the chat.
@@ -89,7 +106,12 @@ Then put it in the post:
 
 ## Writing
 
-- Speak as W ("we"), in short, plain sentences. Lead with a curious hook.
+- Speak as W ("we") to "you", like a smart friend explaining it. Lead with a curious hook.
+- One or two short sentences per idea, three at most in a paragraph. Aim for a 3 to 5 minute read.
+- Explain any tech word with something they already know: "GitHub is a shared folder that remembers every change."
+- Titles: under 60 characters, one surprising fact or contrast. No jargon, and don't make it sound like a report.
+- Casual is good ("Real talk", "Awkward"). Don't force slang or add emojis.
+- End with an idea the reader could test this week without money or code. Say it's our opinion, and that they should check who already does it.
 - Never invent quotes, numbers, earnings or stories. A hook can tease, but it can't promise something the sources don't show.
 - Open every source and check that it says what the post says. Say when a figure is an estimate.
 - Include the catch for every idea.

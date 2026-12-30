@@ -1,8 +1,16 @@
-import type { Story } from "../lib/content";
-import { readingMinutes, type Block, type Post } from "../lib/post";
+import { BadgeDollarSign, Brain, CalendarDays, Check, CodeXml, Crown, Database, Eye, FileText, Flag, Flame, Globe, Heart, Lightbulb, LockKeyhole, MessageCircle, Puzzle, Rocket, Search, Star, Store, Target, TriangleAlert, Trophy, Users, Zap, type LucideIcon } from "lucide-react";
+import type { Company, Story } from "../lib/content";
+import { readingMinutes, type Block, type iconNames, type Post } from "../lib/post";
 import { Copy } from "./client";
+import { Quiz } from "./quiz";
 
 type Sources = Post["sources"];
+type IconName = (typeof iconNames)[number];
+const icons: Record<IconName, LucideIcon> = { alert: TriangleAlert, bolt: Zap, brain: Brain, calendar: CalendarDays, chat: MessageCircle, check: Check, code: CodeXml, crown: Crown, database: Database, eye: Eye, file: FileText, fire: Flame, flag: Flag, globe: Globe, heart: Heart, lightbulb: Lightbulb, lock: LockKeyhole, money: BadgeDollarSign, puzzle: Puzzle, rocket: Rocket, search: Search, shop: Store, star: Star, target: Target, trophy: Trophy, users: Users };
+function Icon({ name }: { name: IconName }) {
+  const Shape = icons[name];
+  return <span className="post-chip" aria-hidden="true"><Shape size={22} strokeWidth={2.4} /></span>;
+}
 // Every SVG here has passed sanitize() in lib/post.ts.
 export function Art({ svg, alt, className = "" }: { svg: string; alt?: string; className?: string }) {
   return <div className={"post-art " + className} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} dangerouslySetInnerHTML={{ __html: svg }} />;
@@ -14,9 +22,10 @@ function Cite({ n, sources }: { n: number; sources: Sources }) {
     return <a className="post-cite" key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Source ${mark}: ${s.title} (opens in a new tab)`}>[{mark}]</a>;
   });
 }
-function Text({ children, sources }: { children: string; sources: Sources }) {
-  return children.split(/(\*\*.+?\*\*|\[\d+\])/g).map((part, i) =>
-    /^\*\*.+\*\*$/.test(part) ? <strong key={i}>{part.slice(2, -2)}</strong>
+function Text({ children, sources }: { children: string; sources: Sources }): React.ReactNode {
+  return children.split(/(==.+?==|\*\*.+?\*\*|\[\d+\])/g).map((part, i) =>
+    /^==.+==$/.test(part) ? <mark key={i}><Text sources={sources}>{part.slice(2, -2)}</Text></mark>
+      : /^\*\*.+\*\*$/.test(part) ? <strong key={i}><Text sources={sources}>{part.slice(2, -2)}</Text></strong>
       : /^\[\d+\]$/.test(part) ? <Cite key={i} n={Number(part.slice(1, -1))} sources={sources} />
         : part);
 }
@@ -67,7 +76,30 @@ function RecommendsBadge() {
     </svg>
   );
 }
-function PostBlock({ block, sources }: { block: Block; sources: Sources }) {
+function Versus({ block, sources, companies }: { block: Extract<Block, { type: "versus" }>; sources: Sources; companies: Company[] }) {
+  const side = (name: string) => {
+    const logo = companies.find((c) => c.name === name)?.logo;
+    return <span className="post-side">{logo && <img src={logo} alt="" />}<b>{name}</b></span>;
+  };
+  return (
+    <div className="post-versus">
+      {block.items.map((x) => (
+        <section key={x.title}>
+          <h3><Icon name={x.icon} />{x.title}</h3>
+          <div className="tone-green">{side(block.left)}<p><Text sources={sources}>{x.left}</Text></p></div>
+          <div className="tone-peach">{side(block.right)}<p><Text sources={sources}>{x.right}</Text></p></div>
+        </section>
+      ))}
+    </div>
+  );
+}
+function PostBlock({ block, sources, companies }: { block: Block; sources: Sources; companies: Company[] }) {
+  if (block.type === "facts")
+    return <ul className="post-facts">{block.items.map((x) => <li key={x.label} className={"tone-" + x.tone}><Icon name={x.icon} /><strong>{x.value}</strong><span><Text sources={sources}>{x.label}</Text></span></li>)}</ul>;
+  if (block.type === "callout")
+    return <aside className={"post-callout tone-" + block.tone}><Icon name={block.icon} /><div><h3>{block.title}</h3><p><Text sources={sources}>{block.text}</Text></p></div></aside>;
+  if (block.type === "versus") return <Versus block={block} sources={sources} companies={companies} />;
+  if (block.type === "quiz") return <Quiz quiz={block} />;
   if (block.type === "cards") return <CardTable block={block} sources={sources} />;
   if (block.type === "path") return <StepPath steps={block.steps} />;
   if (block.type === "figure")
@@ -78,7 +110,18 @@ function PostBlock({ block, sources }: { block: Block; sources: Sources }) {
   }
   return <p className={block.type === "p" ? undefined : "post-" + block.type}><Text sources={sources}>{block.text}</Text></p>;
 }
-export function PostPage({ story, post, save }: { story: Story; post: Post; save?: React.ReactNode }) {
+// Logos sit on white because many of them can't be read on a dark page.
+function Companies({ domains, companies }: { domains: string[]; companies: Company[] }) {
+  return (
+    <ul className="post-companies" aria-label="Companies in this post">
+      {domains.map((d) => {
+        const c = companies.find((x) => x.domain === d);
+        return <li key={d}><a href={"https://" + d} target="_blank" rel="noopener noreferrer">{c?.logo && <span><img src={c.logo} alt="" /></span>}{c?.name || d}</a></li>;
+      })}
+    </ul>
+  );
+}
+export function PostPage({ story, post, companies = [], save }: { story: Story; post: Post; companies?: Company[]; save?: React.ReactNode }) {
   return (
     <article className="post">
       <header className="post-head">
@@ -90,14 +133,15 @@ export function PostPage({ story, post, save }: { story: Story; post: Post; save
           {story.published_at && <time dateTime={story.published_at}>{new Date(story.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</time>}
           <span>{readingMinutes(post)} min read</span>
         </div>
+        {story.domains?.length > 0 && <Companies domains={story.domains} companies={companies} />}
         <div className="row"><Copy />{save}</div>
       </header>
-      <Art svg={post.hero.svg} alt={post.hero.alt} className="post-hero" />
+      <Art svg={post.hero.svg} alt={post.hero.alt} className={"post-hero" + (post.hero.tone ? " tone-" + post.hero.tone : "")} />
       {post.sections.map((s) => (
         <section key={s.id} id={s.id} className={s.recommended ? "post-recommends" : undefined}>
           {s.recommended && <RecommendsBadge />}
-          {s.heading && <h2>{s.heading}</h2>}
-          {s.blocks.map((b, i) => <PostBlock key={i} block={b} sources={post.sources} />)}
+          {s.heading && <h2>{s.icon && <Icon name={s.icon} />}{s.heading}</h2>}
+          {s.blocks.map((b, i) => <PostBlock key={i} block={b} sources={post.sources} companies={companies} />)}
         </section>
       ))}
       {post.sources.length > 0 && <section className="post-sources" id="sources">

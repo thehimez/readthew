@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { domain } from "../supabase/functions/process-content-jobs/schema";
 import { sanitize } from "./svg";
 
 // A post is stored in Supabase as an ordered list of blocks (story_article_v2.payload).
@@ -14,6 +15,10 @@ const svg = z.string().max(100000).transform((value, ctx) => {
 });
 const text = z.string().trim().min(1).max(5000);
 const short = z.string().trim().min(1).max(200);
+// Names of the ready-made icons in app/post.tsx.
+export const iconNames = ["alert", "bolt", "brain", "calendar", "chat", "check", "code", "crown", "database", "eye", "file", "fire", "flag", "globe", "heart", "lightbulb", "lock", "money", "puzzle", "rocket", "search", "shop", "star", "target", "trophy", "users"] as const;
+const icon = z.enum(iconNames, { error: `Unknown icon. Use one of these: ${iconNames.join(", ")}` });
+const tone = z.enum(["green", "orange", "dark", "peach", "plain"], { error: "Use green, orange, dark, peach or plain" });
 const block = z.discriminatedUnion("type", [
   z.object({ type: z.literal("p"), text }),
   z.object({ type: z.literal("question"), text }),
@@ -26,6 +31,15 @@ const block = z.discriminatedUnion("type", [
     columns: z.array(short).min(2).max(4),
     items: z.array(z.object({ icon: svg.optional(), title: short, text, cells: z.array(text) })).min(1).max(20),
   }),
+  z.object({ type: z.literal("facts"), items: z.array(z.object({ icon, value: z.string().trim().min(1).max(14), label: short, tone: tone.default("plain") })).min(2).max(4) }),
+  z.object({ type: z.literal("callout"), tone: tone.default("orange"), icon, title: short, text }),
+  z.object({ type: z.literal("versus"), left: short, right: short, items: z.array(z.object({ icon, title: short, left: text, right: text })).min(1).max(10) }),
+  z.object({
+    type: z.literal("quiz"),
+    question: short,
+    options: z.array(z.object({ text: short, correct: z.boolean().default(false), reply: text })).min(2).max(4)
+      .refine((x) => x.filter((o) => o.correct).length === 1, "One option must be correct, and only one"),
+  }),
   z.object({ type: z.literal("path"), steps: z.array(z.string().trim().min(1).max(22)).min(2).max(5) }),
   z.object({ type: z.enum(["steps", "list", "timeline"]), items: z.array(text).min(1).max(20) }),
 ]);
@@ -35,10 +49,11 @@ export const postSchema = z
     version: z.literal(2),
     format: z.literal("blocks"),
     author: z.object({ name: short, type: z.enum(["Organization", "Person"]) }),
-    hero: z.object({ svg, alt: text }),
+    hero: z.object({ svg, alt: text, tone: tone.optional() }),
     sections: z.array(z.object({
       id: z.string().regex(/^[a-z][a-z0-9-]*$/),
       heading: short.optional(),
+      icon: icon.optional(),
       recommended: z.boolean().optional(),
       blocks: z.array(block).min(1),
     })).min(1),
@@ -67,14 +82,22 @@ export const documentSchema = z.object({
   summary: z.string().trim().min(1).max(500),
   category: short,
   tags: z.array(short),
+  // Websites of the main companies. Their saved logos appear under the title.
+  companies: z.array(z.string().transform((value, ctx) => {
+    try { return domain(value); } catch { ctx.addIssue({ code: "custom", message: "Use a website name like example.com" }); return z.NEVER; }
+  })).max(6).optional(),
   seo_title: short,
   seo_description: z.string().trim().min(1).max(300),
   post: postSchema,
 }).strict();
 
 function blockText(b: Block): string {
-  const plain = (x: string) => x.replaceAll("**", "");
+  const plain = (x: string) => x.replaceAll("**", "").replace(/==(.+?)==/g, "$1");
   if (b.type === "figure") return [b.alt, b.caption].filter(Boolean).join("\n");
+  if (b.type === "facts") return b.items.map((x) => plain(`${x.value}: ${x.label}`)).join("\n");
+  if (b.type === "callout") return plain(`${b.title}\n${b.text}`);
+  if (b.type === "versus") return b.items.map((x) => plain(`${x.title}\n${b.left}: ${x.left}\n${b.right}: ${x.right}`)).join("\n\n");
+  if (b.type === "quiz") return plain(`${b.question}\n${b.options.map((x) => `- ${x.text}`).join("\n")}\nAnswer: ${b.options.find((x) => x.correct)?.reply || ""}`);
   if (b.type === "path") return b.steps.join(" > ");
   if (b.type === "cards")
     return b.items.map((x, i) => [(b.numbered ? `${i + 1}. ` : "") + x.title, x.text, ...x.cells.map((c, j) => `${b.columns[j + 1]}: ${c}`)].map(plain).join("\n")).join("\n\n");

@@ -58,12 +58,12 @@ export async function saveStory(raw: z.infer<typeof input>): Promise<SaveResult>
     }
     const status = mode === "publish" ? "published" : mode === "review" ? "review" : old?.status || "draft";
     const shared = { id, cover: old?.cover ?? null, status, approved: mode === "publish", published_at: null };
-    const { post, ...details } = type === "post" ? doc : { ...doc, post: null };
+    const { post, companies = [], ...details } = type === "post" ? doc : { ...doc, post: null, companies: [] };
     if (old) await db.rpc("studio_save_version", { p_story: id, p_actor: u, p_reason: "Before editor save" }).throwOnError();
     const { data } = await db.rpc("save_story", {
       u,
       d: post
-        ? { ...details, ...shared, kind, domains: [], gaps: [], matrix: [], notes: old?.notes ?? "", featured: old?.featured ?? false, sections: plainSections(post), refs: plainRefs(post), article_v2: post }
+        ? { ...details, ...shared, kind, domains: [...new Set(companies)], gaps: [], matrix: [], notes: old?.notes ?? "", featured: old?.featured ?? false, sections: plainSections(post), refs: plainRefs(post), article_v2: post }
         : { ...details, ...shared, domains: "domains" in details ? [...new Set(details.domains)] : [] },
     }).throwOnError();
     await dropDraft();
@@ -73,8 +73,8 @@ export async function saveStory(raw: z.infer<typeof input>): Promise<SaveResult>
     const message = e && typeof e === "object" && "message" in e ? String(e.message) : "";
     console.error("[studio-editor] save failed", { message: message.slice(0, 200) });
     if (/stories_slug_key|Reserved slug/.test(message)) return fail("Another story already uses this slug. Choose a different one.");
-    if (/Missing SVG/.test(message)) return fail("A company in \"domains\" has no logo yet. Add it in Library first.");
-    if (/story_companies/.test(message)) return fail("A company in \"domains\" isn't in your Library yet.");
+    if (/Missing SVG/.test(message)) return fail("A company in this story has no logo yet. Add it in Library first.");
+    if (/story_companies/.test(message)) return fail("A company in this story isn't in your Library yet.");
     if (/Forbidden/.test(message)) return fail("You don't have permission to do this.");
     if (/Restore story/.test(message)) return fail("This story is in Trash. Restore it first.");
     return fail("It could not be saved. Your code is still here, so please try again.");

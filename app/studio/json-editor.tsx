@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ArrowLeft, Code, ExternalLink, Eye } from "lucide-react";
+import { ArrowLeft, Code, ExternalLink, Eye, Highlighter } from "lucide-react";
 import type { Company, Story } from "../../lib/content";
+import { toggleHighlight } from "../../lib/highlight";
 import type { Problem } from "../../lib/json-check";
 import { readDocument, type StoryDocument } from "../../lib/story-document";
 import { ArticleV2 } from "../article-v2";
@@ -17,8 +18,8 @@ const LINE = 21, PAD = 14;
 
 function Preview({ story, publishedAt, companies }: { story: StoryDocument; publishedAt?: string; companies: Company[] }) {
   if (story.type === "post") {
-    const { post, ...details } = story.doc;
-    return <PostPage story={{ ...details, id: "preview", kind: "Perspective", domains: [], published_at: publishedAt } as Story} post={post} />;
+    const { post, companies: domains = [], ...details } = story.doc;
+    return <PostPage story={{ ...details, id: "preview", kind: "Perspective", domains, published_at: publishedAt } as Story} post={post} companies={companies} />;
   }
   const { sections, refs, matrix, article_v2, ...details } = story.doc;
   return <ArticleV2 story={{ ...details, id: "preview", published_at: publishedAt } as Story} body={{ sections, refs, matrix, article_v2 }} companies={companies.filter((c) => details.domains.includes(c.domain))} />;
@@ -66,6 +67,18 @@ export function JsonEditor({ id, status, base, initial, hasDraft, olderDraft, pu
       box.scrollLeft = 0;
     });
   }
+  function highlight() {
+    const box = area.current;
+    if (!box) return;
+    const next = box.selectionStart < box.selectionEnd ? toggleHighlight(text, box.selectionStart, box.selectionEnd) : null;
+    if (!next) return notify("Select some article text first, then press Highlight");
+    const { scrollTop, scrollLeft } = box;
+    box.focus();
+    box.setSelectionRange(0, text.length);
+    // execCommand keeps Cmd+Z working. Setting the text directly would clear the undo history.
+    if (!document.execCommand("insertText", false, next.code)) setText(next.code);
+    requestAnimationFrame(() => { box.setSelectionRange(next.start, next.end); box.scrollTop = scrollTop; box.scrollLeft = scrollLeft; });
+  }
   function run(mode: Mode) {
     if (mode === "publish" && !window.confirm(live ? "Publish these changes? Readers will see them straight away." : "Publish this story? Everyone will be able to read it.")) return;
     if (mode === "unpublish" && !window.confirm("Take this story off the site? It will become a draft.")) return;
@@ -89,6 +102,7 @@ export function JsonEditor({ id, status, base, initial, hasDraft, olderDraft, pu
         <strong className="editor-title-truncate">{result.ok ? result.story.doc.title : "Fix the code to continue"}</strong>
         <span className="json-state" role="status">{busy ? "Saving…" : dirty ? "Not saved" : hasDraft ? "Saved, not live yet" : ""}</span>
         {publicPath && status === "published" && <a className="btn sm" href={publicPath} target="_blank" rel="noopener">View live <ExternalLink size={14} /></a>}
+        {!preview && result.ok && result.story.type === "post" && <button type="button" className="btn sm json-highlight" title="Select text, then press this. Press again to remove it." onMouseDown={(e) => e.preventDefault()} onClick={highlight}><Highlighter size={15} /> Highlight</button>}
         <button type="button" className="btn sm" disabled={!preview && !result.ok} onClick={() => setPreview(!preview)}>{preview ? <><Code size={15} /> Back to code</> : <><Eye size={15} /> Preview</>}</button>
         <button type="button" className="btn sm" disabled={blocked || (!dirty && !!id)} onClick={() => run("save")}>Save draft</button>
         {canPublish

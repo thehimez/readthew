@@ -43,14 +43,48 @@ export function sanitize(svg: string) {
   }
   return new XMLSerializer().serializeToString(root);
 }
-// Logo files from company sites carry editor leftovers that don't change the drawing.
-// Everything else still has to pass sanitize().
-export const sanitizeLogo = (svg: string) =>
-  sanitize(
-    svg
-      .replace(/^\uFEFF?\s*(<\?xml[^>]*\?>)?/, "")
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/<!DOCTYPE[^>[]*(\[[^\]]*\])?[^>]*>/i, "")
-      .replace(/\s(?:version|xml:space|xmlns:xlink|enable-background|data-[\w-]+)=("[^"]*"|'[^']*')/g, "")
-      .trim(),
+// Logo files from company sites carry editor leftovers and simple colour styles.
+// This turns the styles into plain attributes, so the logo looks the same.
+// The result still has to pass sanitize(). Anything unusual is refused.
+const paint = new Set("fill fill-rule fill-opacity stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin stroke-miterlimit stroke-dasharray clip-rule clip-path opacity".split(" "));
+const harmless = new Set(["display:block", "isolation:isolate", "overflow:visible"]);
+function declarations(css: string) {
+  return css.split(";").map((x) => x.trim()).filter(Boolean).flatMap((x) => {
+    const [name, ...rest] = x.split(":"), key = name.trim().toLowerCase(), value = rest.join(":").trim();
+    if (harmless.has(`${key}:${value}`)) return [];
+    if (!paint.has(key) || !value || value.includes("!")) throw Error(`Unsupported logo style: ${key}`);
+    return [[key, value] as const];
+  });
+}
+export function sanitizeLogo(svg: string) {
+  if (svg.length > 500000) throw Error("Unsafe SVG");
+  const doc = new DOMParser({ onError() { throw Error("Malformed SVG"); } }).parseFromString(
+    svg.replace(/^\uFEFF?\s*(<\?xml[^>]*\?>)?/, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<!DOCTYPE[^>[]*(\[[^\]]*\])?[^>]*>/i, "").trim(),
+    "image/svg+xml",
   );
+  const all = Array.from(doc.getElementsByTagName("*"));
+  const rules: { name: string; set: (readonly [string, string])[] }[] = [];
+  for (const style of all.filter((x) => x.tagName === "style")) {
+    const css = (style.textContent || "").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rest = css.replace(/([^{}]+)\{([^{}]*)\}/g, (_, selectors: string, body: string) => {
+      for (const selector of selectors.split(",").map((x) => x.trim())) {
+        if (!/^\.[\w-]+$/.test(selector)) throw Error(`Unsupported logo style: ${selector}`);
+        rules.push({ name: selector.slice(1), set: declarations(body) });
+      }
+      return "";
+    });
+    if (rest.trim()) throw Error("Unsupported logo style");
+    style.parentNode!.removeChild(style);
+  }
+  const root = doc.documentElement;
+  for (const el of all) {
+    const classes = (el.getAttribute("class") || "").split(/\s+/);
+    const styles = [...rules.filter((r) => classes.includes(r.name)).flatMap((r) => r.set), ...declarations(el.getAttribute("style") || "")];
+    for (const [key, value] of styles) el.setAttribute(key, value);
+    for (const a of Array.from(el.attributes))
+      if (["class", "style", "version", "xml:space", "xmlns:xlink", "enable-background", "overflow"].includes(a.name) || a.name.startsWith("data-") || (a.name === "id" && !/^[\w.-]+$/.test(a.value)))
+        el.removeAttribute(a.name);
+  }
+  if (root?.getAttribute("viewBox")) root.removeAttribute("preserveAspectRatio");
+  return sanitize(new XMLSerializer().serializeToString(doc));
+}

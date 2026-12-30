@@ -28,7 +28,7 @@ async function shareImage(doc: Doc) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-    await page.setContent(`<style>:root{--ink:#111;--blue:#ff4800;--green:#d9fa86;--card:#fff;--panel:#f3f3f3;--muted:#666963;--line:#dcded6;--paper:#fff}*{box-sizing:border-box;margin:0}body{display:flex;flex-direction:column;width:1200px;height:630px;padding:46px 60px 22px;background:#f3f3f3;color:#111;font-family:Arial,Helvetica,sans-serif}.w{font-size:62px;line-height:.85;font-weight:950;letter-spacing:-8px}.w i{display:inline-block;width:11px;height:11px;margin-left:7px;background:#ff4800}h1{margin:26px 0 12px;font-size:60px;line-height:1.04;letter-spacing:-3px;font-weight:850}.art{flex:1;min-height:0}svg{display:block;width:100%;height:100%}</style><div class="w">W<i></i></div><h1>${escape(doc.title)}</h1><div class="art">${doc.post.hero.svg}</div>`);
+    await page.setContent(`<style>:root{--ink:#111;--blue:#ff4800;--green:#d9fa86;--card:#fff;--panel:#f3f3f3;--muted:#666963;--line:#dcded6;--paper:#fff}*{box-sizing:border-box;margin:0}body{display:flex;flex-direction:column;width:1200px;height:630px;padding:46px 60px 22px;background:${{ green: "#d1ff48", orange: "#ffb08f", peach: "#ffe6da", dark: "#f3f3f3", plain: "#f3f3f3" }[doc.post.hero.tone || "plain"]};color:#111;font-family:Arial,Helvetica,sans-serif}.w{font-size:62px;line-height:.85;font-weight:950;letter-spacing:-8px}.w i{display:inline-block;width:11px;height:11px;margin-left:7px;background:#ff4800}h1{margin:26px 0 12px;font-size:60px;line-height:1.04;letter-spacing:-3px;font-weight:850}.art{flex:1;min-height:0}svg{display:block;width:100%;height:100%}</style><div class="w">W<i></i></div><h1>${escape(doc.title)}</h1><div class="art">${doc.post.hero.svg}</div>`);
     return await page.screenshot();
   } finally {
     await browser.close();
@@ -45,11 +45,11 @@ async function save(doc: Doc, status: "draft" | "published") {
   const upload = await db.storage.from("covers").upload(cover, image, { contentType: "image/png", upsert: true });
   if (upload.error) throw upload.error;
   if (old) await db.rpc("studio_save_version", { p_story: old.id, p_actor: owner, p_reason: "Before Claude Code save" }).throwOnError();
-  const { post, ...details } = doc;
+  const { post, companies = [], ...details } = doc;
   const { data: id } = await db.rpc("save_story", {
     u: owner,
     d: {
-      ...details, id: old?.id ?? null, kind: "Perspective", domains: [], gaps: [], matrix: [], cover,
+      ...details, id: old?.id ?? null, kind: "Perspective", domains: [...new Set(companies)], gaps: [], matrix: [], cover,
       notes: old?.notes ?? "", featured: old?.featured ?? false, status, approved: status === "published",
       sections: plainSections(post), refs: plainRefs(post), article_v2: post,
     },
@@ -72,9 +72,9 @@ async function main() {
     await save(load(), "published");
     await refresh(site);
   } else if (command === "pull") {
-    const { data } = await connect().from("stories").select("slug,title,summary,category,tags,seo_title,seo_description,story_article_v2(payload)").eq("slug", target).single().throwOnError();
-    const { story_article_v2: extra, ...details } = data as unknown as Record<string, unknown> & { story_article_v2: { payload: unknown } | null };
-    const doc = documentSchema.parse({ ...details, post: extra?.payload });
+    const { data } = await connect().from("stories").select("slug,title,summary,category,tags,domains,seo_title,seo_description,story_article_v2(payload)").eq("slug", target).single().throwOnError();
+    const { story_article_v2: extra, domains, ...details } = data as unknown as Record<string, unknown> & { domains: string[]; story_article_v2: { payload: unknown } | null };
+    const doc = documentSchema.parse({ ...details, ...(domains?.length && { companies: domains }), post: extra?.payload });
     writeFileSync(`posts/${doc.slug}.json`, JSON.stringify(doc, null, 2) + "\n");
     console.log(`Wrote posts/${doc.slug}.json`);
   } else throw Error("Use check, save, publish or pull");

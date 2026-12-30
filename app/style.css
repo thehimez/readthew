@@ -2882,17 +2882,63 @@ body.dark .post { --post-accent: var(--blue); }
 .post-dek { max-width: 680px; color: var(--muted); font-size: clamp(18px, 2vw, 21px); line-height: 1.45; }
 .post-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: 14px; }
 .post-meta b { color: var(--ink); }
+.post-companies { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; padding: 0; list-style: none; }
+.post-companies a { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; text-decoration: none; }
+.post-companies a:hover { text-decoration: underline; }
+.post-companies span { display: grid; place-items: center; height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.post-companies img { display: block; width: auto; height: 30px; max-width: 130px; object-fit: contain; }
 .post-art svg { display: block; width: 100%; height: auto; }
 .post > .post-hero { margin: 30px 0 8px; padding: 18px; border-radius: 15px; background: var(--panel); }
 .story-art .post-art { width: 100%; height: 100%; padding: 10px; background: var(--panel); overflow: hidden; }
 .story-art .post-art svg { height: 100%; }
+/* Coloured boxes. They look the same in dark mode, so their colours are fixed here. */
+.tone-green, .tone-orange, .tone-peach { --ink: #111; --card: #fff; --muted: #43463f; --blue: #ff4800; --line: #1112; --post-accent: #111; color: #111; }
+.post .tone-green, .story-art .tone-green, .home-lead .tone-green { background: #d1ff48; }
+.post .tone-orange, .story-art .tone-orange, .home-lead .tone-orange { background: #ff7a45; }
+.post .tone-peach, .story-art .tone-peach, .home-lead .tone-peach { background: #ffe6da; }
+.post .tone-dark, .story-art .tone-dark, .home-lead .tone-dark { --ink: #f5f5ed; --card: #2b3026; --muted: #c9cdc0; --blue: #ff9066; --post-accent: #d1ff48; background: #1a1e17; color: #f5f5ed; }
+.post .tone-plain { background: var(--panel); }
+.post mark { padding: .08em .28em; border-radius: .3em; background: #d1ff48; color: #111; --post-accent: #111; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.post .tone-green mark { background: #fff; }
+.post-chip { flex: none; display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #ff4800; color: #111; }
+.post-chip svg { display: block; }
+.post h2:has(.post-chip) { display: flex; align-items: center; gap: 14px; }
+.post h2 .post-chip { transform: rotate(-6deg); }
+.post > section:nth-of-type(even) > h2 .post-chip { background: #d1ff48; transform: rotate(6deg); }
+.tone-orange .post-chip, .tone-green .post-chip { background: #111; color: #fff; }
+.tone-dark .post-chip { background: #d1ff48; }
+.post-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.post-facts li { display: grid; align-content: start; gap: 6px; padding: 18px; border-radius: 18px; }
+.post-facts strong { margin-top: 10px; font-size: 31px; line-height: 1; letter-spacing: -.05em; font-weight: 850; }
+.post-facts li > span:last-child { font-size: 14px; line-height: 1.4; }
+.post-callout { display: flex; gap: 18px; padding: 26px; border-radius: 20px; }
+.post-callout h3 { font-size: 23px; line-height: 1.15; letter-spacing: -.035em; }
+.post-callout p { margin-top: 8px; font-size: 17px; line-height: 1.55; }
+.post-versus { display: grid; gap: 28px; }
+.post-versus section { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.post-versus h3 { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-size: 20px; letter-spacing: -.03em; }
+.post-versus section > div { padding: 18px; border-radius: 18px; }
+.post-versus p { margin-top: 10px; font-size: 16px; line-height: 1.5; }
+.post-side { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.post-side img { box-sizing: border-box; height: 28px; width: auto; max-width: 92px; padding: 4px 7px; border-radius: 8px; background: #fff; object-fit: contain; }
+.post-quiz { padding: 26px; border-radius: 20px; }
+.post-tag { display: inline-block; padding: 5px 11px; border-radius: 99px; background: #111; color: #fff; font-size: 12px; font-weight: 700; }
+.post-quiz h3 { margin: 14px 0; font-size: 24px; line-height: 1.15; letter-spacing: -.035em; }
+.post-quiz > div { display: grid; gap: 9px; }
+.post-quiz button { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 2px solid #111; border-radius: 13px; background: #fff; color: #111; font: 700 16px/1.35 var(--sans); text-align: left; cursor: pointer; transition: transform .15s; }
+.post-quiz button:hover { transform: translateX(4px); }
+.post-quiz button i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #111; color: #fff; font-style: normal; }
+.post-quiz .right { background: #111; color: #fff; }
+.post-quiz .right i { background: #d1ff48; color: #111; }
+.post-quiz .wrong { background: #ffe6da; }
+.post-quiz > p { min-height: 24px; margin-top: 14px; font-size: 16px; line-height: 1.5; }
 .post-figure { margin: 0; }
 .post-figure figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
 .post-art text { fill: var(--ink); font-family: var(--sans); }
 .post > section { max-width: 720px; margin: 0 auto; padding-top: 44px; }
 .post > section > * + * { margin-top: 20px; }
 .post h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.045em; text-wrap: balance; }
-.post > section > p, .post-steps, .post-list, .post-timeline { font-family: var(--serif); font-size: 19px; line-height: 1.7; }
+.post > section > p, .post-steps, .post-list, .post-timeline { font-size: 18px; line-height: 1.65; }
 .post-cite { margin-left: 2px; padding: 3px; color: var(--post-accent); font: 700 13px var(--sans); }
 .post-icon { flex: none; width: 48px; }
 .post > section > .post-ideas { width: min(1050px, 100cqw - 88px); margin: 30px 0 30px 50%; transform: translateX(-50%); border-collapse: collapse; text-align: left; font-size: 15px; line-height: 1.5; }
@@ -2927,6 +2973,8 @@ body.dark .post { --post-accent: var(--blue); }
 .home-lead { --post-accent: #c23700; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; margin: 20px 0 36px; border-radius: 18px; background: var(--panel); text-decoration: none; overflow: hidden; }
 body.dark .home-lead { --post-accent: var(--blue); }
 .home-lead .post-art { padding: 20px; }
+.home-lead [class*="tone-"] { align-self: stretch; display: grid; align-items: center; }
+.home-lead [class*="tone-"] + div:last-child { padding-left: 34px; }
 .home-lead > div:last-child { display: grid; gap: 12px; padding: 30px 34px 30px 14px; }
 .home-lead h2 { margin: 0; font-size: clamp(27px, 3.3vw, 44px); line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
 .home-lead p { margin: 0; color: var(--muted); font-size: 16px; }
@@ -2936,7 +2984,13 @@ body.dark .home-lead { --post-accent: var(--blue); }
   .home-lead { grid-template-columns: 1fr; }
   .home-lead > div:last-child { padding: 4px 18px 22px; }
   .post > section { padding-top: 36px; }
-  .post > section > p, .post-steps, .post-list, .post-timeline { font-size: 18px; }
+  .post > section > p, .post-steps, .post-list, .post-timeline { font-size: 17px; }
+  .post-facts { grid-template-columns: 1fr 1fr; }
+  .post-callout { flex-direction: column; gap: 14px; padding: 22px; }
+  .post-versus section > div { padding: 14px; }
+  .post-versus p { font-size: 15px; }
+  .post-side img { max-width: 62px; }
+  .home-lead [class*="tone-"] + div:last-child { padding: 20px 18px 22px; }
   .post > .post-recommends { margin-top: 36px; padding: 24px 20px 28px; }
   .post > section > .post-ideas { width: 100%; margin: 24px 0; transform: none; }
   .post-ideas, .post-ideas tbody, .post-ideas tr, .post-ideas tbody th, .post-ideas td { display: block; }
@@ -2958,6 +3012,7 @@ body.dark .home-lead { --post-accent: var(--blue); }
 .json-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .json-toolbar { flex-wrap: wrap; }
 .json-toolbar .editor-title-truncate { min-width: 140px; }
+.json-highlight { background: #d1ff48; color: #111; border-color: #d1ff48; }
 .json-state { color: var(--muted); font-size: 13px; }
 .json-problems { padding: 14px 18px; border: 1px solid #d92d20; border-radius: 12px; background: #fef3f2; color: #912018; }
 .json-problems ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }

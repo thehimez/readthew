@@ -193,7 +193,7 @@ function Mark({ company: c }: { company: Company }) {
   );
 }
 export async function Cover({ s, gap = false, priority = false }: { s?: Story; gap?: boolean; priority?: boolean }) {
-  if (s?.hero) return <Art svg={s.hero.svg} />;
+  if (s?.hero) return <Art svg={s.hero.svg} className={s.hero.tone ? "tone-" + s.hero.tone : ""} />;
   if (s?.cover) {
     const src = await signedPublic("covers", s.cover);
     return <img src={src} alt={s.title} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />;
@@ -543,7 +543,7 @@ export async function Reader({ s }: { s: Story }) {
     return (
       <>
         <Track event={s.kind} subject={s.id} category={s.category} />
-        <PostPage story={s} post={data.post} save={<Action op="bookmark" id={s.id} next={next} remove={saved.includes(s.id)}>{saved.includes(s.id) ? "Unsave" : "Save"}</Action>} />
+        <PostPage story={s} post={data.post} companies={companies} save={<Action op="bookmark" id={s.id} next={next} remove={saved.includes(s.id)}>{saved.includes(s.id) ? "Unsave" : "Save"}</Action>} />
       </>
     );
   return (

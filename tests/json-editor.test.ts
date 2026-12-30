@@ -55,3 +55,10 @@ test("starter and existing stories open and save without losing anything", () =>
   const old = readDocument(writeDocument(article as never, { sections: [{ heading: "H", text: "T", label: "Fact" }], refs: [], matrix: [["a", "b"]] }));
   assert.ok(old.ok && old.story.type === "article");
 });
+test("a quiz without a correct answer is explained, not a crash", () => {
+  const doc = JSON.parse(readFileSync("posts/querio-vs-tableau-data-rules-in-github.json", "utf8"));
+  const quiz = doc.post.sections.flatMap((s: { blocks: { type: string }[] }) => s.blocks).find((b: { type: string }) => b.type === "quiz");
+  for (const o of quiz.options) delete o.correct;
+  const result = readDocument(JSON.stringify(doc, null, 2));
+  assert.ok(!result.ok && result.problems.some((x) => x.line > 0 && /must be correct/.test(x.message)));
+});

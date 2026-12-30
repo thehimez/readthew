@@ -1,0 +1,343 @@
+{
+  "slug": "querio-vs-tableau-data-rules-in-github",
+  "title": "Founded in 2024. Coming for a $15.7 Billion Giant.",
+  "summary": "Querio is betting on a problem lots of teams have: ask two AI tools the same thing, get two answers. Here's how it works, and the gap that's still open for you.",
+  "category": "AI",
+  "tags": [
+    "Querio",
+    "Tableau",
+    "AI analytics",
+    "GitHub",
+    "startup ideas",
+    "new founders",
+    "business data"
+  ],
+  "companies": [
+    "querio.ai",
+    "tableau.com"
+  ],
+  "seo_title": "Querio vs Tableau: The 2024 Startup Taking On a Giant",
+  "seo_description": "Querio, founded in 2024, wants every AI tool to give the same answer. How it compares with Tableau, and the startup gap still open for new founders.",
+  "post": {
+    "version": 2,
+    "format": "blocks",
+    "author": {
+      "name": "W Editorial",
+      "type": "Organization"
+    },
+    "hero": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 960 360\">\n<path fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".25\" d=\"M40 332h880\"/>\n<path class=\"post-thread\" pathLength=\"1\" fill=\"none\" stroke=\"var(--blue)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M306 92C400 60 420 170 500 172S600 150 650 172\"/>\n<path class=\"post-thread\" pathLength=\"1\" fill=\"none\" stroke=\"var(--blue)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M346 246C420 280 440 196 500 190S600 206 650 188\"/>\n<path fill=\"var(--card)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M74 40h214a18 18 0 0 1 18 18v68a18 18 0 0 1-18 18H136l-34 28v-28H74a18 18 0 0 1-18-18V58a18 18 0 0 1 18-18z\"/>\n<text x=\"181\" y=\"107\" font-size=\"42\" font-weight=\"800\" text-anchor=\"middle\">$1.2M</text>\n<path fill=\"var(--card)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M132 194h196a18 18 0 0 1 18 18v68a18 18 0 0 1-18 18h-28v26l-34-26H132a18 18 0 0 1-18-18v-68a18 18 0 0 1 18-18z\"/>\n<text x=\"230\" y=\"261\" font-size=\"42\" font-weight=\"800\" text-anchor=\"middle\">$0.9M</text>\n<path fill=\"var(--card)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M650 46h150l54 54v208a12 12 0 0 1-12 12H662a12 12 0 0 1-12-12V46z\"/>\n<path fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M800 46v54h54M682 92h78M682 124h52\"/>\n<rect x=\"676\" y=\"154\" width=\"152\" height=\"52\" rx=\"10\" fill=\"var(--green)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<path fill=\"none\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\" d=\"M696 180h112\"/>\n<path fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M682 238h140M682 270h100\"/>\n<circle cx=\"854\" cy=\"292\" r=\"32\" fill=\"var(--blue)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<path fill=\"none\" stroke=\"#111\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M839 293l11 11 20-23\"/>\n</svg>",
+      "alt": "Two chat bubbles show different revenue numbers, $1.2M and $0.9M. Orange threads lead both to one shared rule file with a tick.",
+      "tone": "green"
+    },
+    "sections": [
+      {
+        "id": "intro",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You ask Claude, \"How much did we make last month?\" Your friend asks in Slack. ==Same company. Two different answers.== Awkward."
+          },
+          {
+            "type": "p",
+            "text": "The AI may not be broken. Maybe nobody told it what \"revenue\" means. Do refunds count? What about unpaid orders? So it guesses."
+          },
+          {
+            "type": "p",
+            "text": "Two founders, Rami Abi Habib and Javier Bonilla, built a startup around that one annoying problem. [1]"
+          },
+          {
+            "type": "facts",
+            "items": [
+              {
+                "icon": "rocket",
+                "value": "2024",
+                "label": "Querio is founded in London [1]",
+                "tone": "green"
+              },
+              {
+                "icon": "money",
+                "value": "$5M",
+                "label": "Raised from investors [1]",
+                "tone": "orange"
+              },
+              {
+                "icon": "bolt",
+                "value": "Oct 2026",
+                "label": "Relaunched with a new product [2]",
+                "tone": "dark"
+              },
+              {
+                "icon": "crown",
+                "value": "$15.7B",
+                "label": "What Salesforce paid for its rival, Tableau, in 2019 [4]",
+                "tone": "peach"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idea",
+        "heading": "The idea in 10 seconds",
+        "icon": "lightbulb",
+        "blocks": [
+          {
+            "type": "callout",
+            "tone": "orange",
+            "icon": "brain",
+            "title": "Write the rule once. Every AI follows it.",
+            "text": "\"Revenue = paid orders minus refunds.\" Save that in one file. Now Claude, Slack and your dashboard all read the same rule."
+          },
+          {
+            "type": "p",
+            "text": "Querio keeps those rules on **GitHub**. Think of it as a shared folder that remembers ==every change, who made it and when==."
+          },
+          {
+            "type": "p",
+            "text": "And no, your customer data doesn't go there. Only the rules do."
+          },
+          {
+            "type": "figure",
+            "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 330\">\n<rect x=\"14\" y=\"14\" width=\"316\" height=\"300\" rx=\"18\" fill=\"var(--card)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<rect x=\"390\" y=\"14\" width=\"316\" height=\"300\" rx=\"18\" fill=\"var(--card)\" stroke=\"var(--ink)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<text x=\"172\" y=\"66\" font-size=\"30\" font-weight=\"800\" text-anchor=\"middle\">Your GitHub</text>\n<text x=\"548\" y=\"66\" font-size=\"30\" font-weight=\"800\" text-anchor=\"middle\">Your database</text>\n<path fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3\" d=\"M14 90h316M390 90h316\"/>\n<rect x=\"42\" y=\"116\" width=\"260\" height=\"104\" rx=\"12\" fill=\"var(--green)\" stroke=\"var(--ink)\" stroke-width=\"4\"/>\n<path fill=\"none\" stroke=\"#111\" stroke-width=\"6\" stroke-linecap=\"round\" d=\"M66 146h92M66 170h208M66 194h150\"/>\n<text x=\"172\" y=\"272\" font-size=\"26\" font-weight=\"800\" text-anchor=\"middle\">The rules</text>\n<path fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"4\" stroke-linejoin=\"round\" d=\"M420 116h256v104H420zM420 150h256M420 185h256M506 116v104M592 116v104\"/>\n<text x=\"548\" y=\"272\" font-size=\"26\" font-weight=\"800\" text-anchor=\"middle\">The real orders</text>\n<path fill=\"none\" stroke=\"var(--blue)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M302 168h112M400 154l14 14-14 14\"/>\n</svg>",
+            "alt": "Two boxes. Your GitHub holds the rules. Your database holds the real orders. An arrow goes from the rules to the orders.",
+            "caption": "Rules on one side. Real orders on the other."
+          },
+          {
+            "type": "p",
+            "text": "Stop using Querio? ==The files are still yours.== It may store the names and structure of your tables, but it says it doesn't keep raw results by default. [2]"
+          },
+          {
+            "type": "quiz",
+            "question": "Which of these belongs in the GitHub folder?",
+            "options": [
+              {
+                "text": "Your customers' phone numbers",
+                "reply": "That's real customer data. It stays in the database."
+              },
+              {
+                "text": "\"Revenue = paid orders minus refunds\"",
+                "correct": true,
+                "reply": "That's a rule. It tells the AI how to count, without sharing any customer data."
+              },
+              {
+                "text": "The database password",
+                "reply": "Never. Passwords don't belong in a shared folder, even a private one."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "compare",
+        "heading": "New kid vs the giant",
+        "icon": "trophy",
+        "blocks": [
+          {
+            "type": "versus",
+            "left": "Querio",
+            "right": "Tableau",
+            "items": [
+              {
+                "icon": "calendar",
+                "title": "Started",
+                "left": "==Founded in 2024.== [1] An early version was already on show in September 2023. [3]",
+                "right": "Founded in 2003. [4] That's before YouTube."
+              },
+              {
+                "icon": "fire",
+                "title": "How far it's got",
+                "left": "==$5 million raised.== [1] Names customers like Passport and Growdash. [5] We couldn't find a total.",
+                "right": "==Over 50,000 customers==, says an October 2025 interview. [6]"
+              },
+              {
+                "icon": "bolt",
+                "title": "Superpower",
+                "left": "==One rule for every AI tool.== Works with Claude, ChatGPT and Slack. [1]",
+                "right": "Charts you build by dragging and dropping. [4] AI tools can connect to it too. [8]"
+              },
+              {
+                "icon": "file",
+                "title": "Where the rules live",
+                "left": "In files ==you own==. [2]",
+                "right": "Mostly inside Tableau. [7]"
+              },
+              {
+                "icon": "money",
+                "title": "Price",
+                "left": "==Free plan to start.== The next one jumps to $2,499 a month, or $25,000 a year. No charge per person. [1]",
+                "right": "$15 to $75 per person a month on the Standard plan, billed yearly. [9]"
+              }
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Is Querio always cheaper? **No.** Five people who build charts in Tableau cost about ==$4,500 a year==. Querio's paid plan costs $25,000. Its price starts to make sense when a lot of people need answers."
+          }
+        ]
+      },
+      {
+        "id": "change",
+        "heading": "Change one rule, fix every answer",
+        "icon": "code",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Say your team decides delivery fees don't count as revenue any more. You don't fix seven dashboards. You change one line."
+          },
+          {
+            "type": "path",
+            "steps": [
+              "AI suggests it",
+              "A person checks",
+              "They approve",
+              "Everyone gets it"
+            ]
+          },
+          {
+            "type": "p",
+            "text": "==AI does the boring part. A human still says yes.== [1]"
+          },
+          {
+            "type": "p",
+            "text": "To be fair, Querio didn't invent this. Tools like Looker and dbt already keep rules as code. [7] And that's the danger: a bigger company could offer the same thing."
+          }
+        ]
+      },
+      {
+        "id": "recommends",
+        "heading": "Own your rules. Rent the tool.",
+        "recommended": true,
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We're not picking a winner. They're built for different teams."
+          },
+          {
+            "type": "p",
+            "text": "But steal Querio's best idea today: ==write your rules down in a place you own.== Apps come and go. Your definition of \"revenue\" shouldn't leave with them."
+          },
+          {
+            "type": "p",
+            "text": "**Try Querio** if you have a database, someone who knows GitHub, and a team that asks AI for numbers."
+          },
+          {
+            "type": "p",
+            "text": "**Stick with Tableau** if your charts work and people trust them."
+          }
+        ]
+      },
+      {
+        "id": "gap",
+        "heading": "The gap worth knowing",
+        "icon": "puzzle",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Here's the part for you, future founder. Querio needs a database. [2] Now think of the shop near your home. ==It probably has an Excel sheet and one person who understands it.=="
+          },
+          {
+            "type": "callout",
+            "tone": "green",
+            "icon": "shop",
+            "title": "The idea: Querio for small shops",
+            "text": "Connect a Google Sheet. Ask in plain words, maybe in Hindi or Tamil. Get the same answer every time. No GitHub, no tech talk."
+          },
+          {
+            "type": "p",
+            "text": "We think there's room for it. Others are building AI for spreadsheets too, so check them first. Then test the idea before you write any code:"
+          },
+          {
+            "type": "steps",
+            "items": [
+              "**Talk to five shop owners.** Ask which number they trust least.",
+              "**Pick one number.** Write its rule in one sentence.",
+              "**Fix it by hand.** Use their sheet and any AI tool.",
+              "**Ask for a small payment.** ==If they pay, you've found something.=="
+            ]
+          }
+        ]
+      },
+      {
+        "id": "honest",
+        "heading": "Real talk: what could go wrong",
+        "icon": "alert",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              "**Querio is still small.** Most of what we know comes from its own website.",
+              "**GitHub can feel scary.** If nobody on the team knows it, things get slow.",
+              "**Old rules give wrong answers.** ==And the AI will still sound confident.==",
+              "**Rules can be private.** Keep the folder private too."
+            ]
+          },
+          {
+            "type": "question",
+            "text": "What's one number your family business, college club or team can never agree on? That might be your startup idea."
+          },
+          {
+            "type": "note",
+            "text": "Prices and features were checked in December 2026 and can change. The $1.2M and $0.9M in the drawing are made-up examples. The Tableau cost is our own sum: 5 people x $75 x 12 months. This is general information and opinion, not professional advice."
+          }
+        ]
+      }
+    ],
+    "sources": [
+      [
+        {
+          "title": "Querio: Why Querio raised a seed round",
+          "url": "https://querio.ai/articles/querio-ai-raises-seed-to-bring-generative-bi-to-non-technical-teams"
+        }
+      ],
+      [
+        {
+          "title": "Querio: Frequently asked questions",
+          "url": "https://querio.ai/faq"
+        }
+      ],
+      [
+        {
+          "title": "Querio on LinkedIn: Querio 1.0, September 2023",
+          "url": "https://www.linkedin.com/posts/querioai_hey-there-were-thrilled-to-unveil-querio-activity-7109813758222344192-_wvx"
+        }
+      ],
+      [
+        {
+          "title": "Wikipedia: Tableau Software",
+          "url": "https://en.wikipedia.org/wiki/Tableau_Software"
+        }
+      ],
+      [
+        {
+          "title": "Querio: Case studies",
+          "url": "https://querio.ai/case-studies"
+        }
+      ],
+      [
+        {
+          "title": "CiOL: Tableau's vision for the agentic analytics era",
+          "url": "https://www.ciol.com/interviews/from-dashboards-to-decisions-tableaus-vision-for-the-agentic-analytics-era-10609856"
+        }
+      ],
+      [
+        {
+          "title": "Basedash, a competing analytics company: BI as code",
+          "url": "https://www.basedash.com/blog/bi-as-code-how-to-version-control-dashboards-metrics-and-semantic-models"
+        }
+      ],
+      [
+        {
+          "title": "Tableau: Tableau MCP documentation",
+          "url": "https://tableau.github.io/tableau-mcp/docs/intro"
+        }
+      ],
+      [
+        {
+          "title": "Dot, a competing analytics company: Tableau pricing",
+          "url": "https://www.getdot.ai/blog/tableau-pricing"
+        }
+      ]
+    ]
+  }
+}
