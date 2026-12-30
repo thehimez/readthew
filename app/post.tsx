@@ -93,12 +93,47 @@ function Versus({ block, sources, companies }: { block: Extract<Block, { type: "
     </div>
   );
 }
+function Logo({ company }: { company?: Company }) {
+  return company?.logo ? <span className="post-logo"><img src={company.logo} alt="" /></span> : null;
+}
+const LinkedIn = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
+);
+function Founders({ block, sources, companies }: { block: Extract<Block, { type: "founders" }>; sources: Sources; companies: Company[] }) {
+  const company = companies.find((c) => c.domain === block.company);
+  return (
+    <div className="post-founders tone-peach">
+      <header><Logo company={company} /><div><span className="post-tag">Meet the founders</span><h3>{company?.name || block.company}</h3></div></header>
+      {block.text && <p><Text sources={sources}>{block.text}</Text></p>}
+      <ul>
+        {block.people.map((x) => (
+          <li key={x.name}>
+            <div><strong>{x.name}</strong><span>{x.role}</span></div>
+            {x.linkedin && <a href={x.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${x.name} on LinkedIn (opens in a new tab)`}><LinkedIn />LinkedIn</a>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+function Visit({ block, sources, companies }: { block: Extract<Block, { type: "visit" }>; sources: Sources; companies: Company[] }) {
+  const company = companies.find((c) => c.domain === block.company);
+  return (
+    <aside className="post-visit tone-dark">
+      <Logo company={company} />
+      <p><Text sources={sources}>{block.text}</Text></p>
+      <a href={"https://" + block.company} target="_blank" rel="noopener noreferrer"><Globe size={19} aria-hidden="true" />Visit {company?.name || block.company}</a>
+    </aside>
+  );
+}
 function PostBlock({ block, sources, companies }: { block: Block; sources: Sources; companies: Company[] }) {
   if (block.type === "facts")
     return <ul className="post-facts">{block.items.map((x) => <li key={x.label} className={"tone-" + x.tone}><Icon name={x.icon} /><strong>{x.value}</strong><span><Text sources={sources}>{x.label}</Text></span></li>)}</ul>;
   if (block.type === "callout")
     return <aside className={"post-callout tone-" + block.tone}><Icon name={block.icon} /><div><h3>{block.title}</h3><p><Text sources={sources}>{block.text}</Text></p></div></aside>;
   if (block.type === "versus") return <Versus block={block} sources={sources} companies={companies} />;
+  if (block.type === "founders") return <Founders block={block} sources={sources} companies={companies} />;
+  if (block.type === "visit") return <Visit block={block} sources={sources} companies={companies} />;
   if (block.type === "quiz") return <Quiz quiz={block} />;
   if (block.type === "cards") return <CardTable block={block} sources={sources} />;
   if (block.type === "path") return <StepPath steps={block.steps} />;

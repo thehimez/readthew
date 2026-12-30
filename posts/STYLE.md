@@ -21,7 +21,7 @@ The commands are at the top of `scripts/post.ts`. The exact format is in `lib/po
 
 ## Shape of a post
 
-Hero drawing, then a short opening with no heading, then sections. A good order is: the hook, the key numbers (`facts`), the idea in one box (`callout`), a `quiz`, the comparison (`versus`) or the ideas (`cards`), how it works (`path`), the W recommendation, **the gap worth knowing** with `steps` to test it, the honest risks (`list`), and a closing `question` and `note`.
+Hero drawing, then a short opening with no heading, then sections. A good order is: the hook, the key numbers (`facts`), the idea in one box (`callout`), a `quiz`, the comparison (`versus`) or the ideas (`cards`), how it works (`path`), the W recommendation, **the gap worth knowing** with `steps` to test it, the honest risks (`list`), and a closing `question`, a `visit` box for a startup, and the `note`.
 
 - Never put more than three paragraphs in a row. Break them up with a coloured block, a drawing or a list.
 - Give every section heading an `icon`, except the W recommendation.
@@ -33,6 +33,8 @@ Hero drawing, then a short opening with no heading, then sections. A good order 
 | `facts` | 2 to 4 coloured tiles with one big number or date each, 14 characters at most. The founding year goes here |
 | `callout` | One coloured box for the big idea or the gap |
 | `versus` | Two companies side by side. `left` and `right` must match the saved company names, so their logos show |
+| `founders` | A card with the startup's large logo and its founders. `company` is the website. Each person has a `name`, a `role` and a `linkedin` link |
+| `visit` | A closing box with the logo and a "Visit" button. `company` is the website |
 | `quiz` | One quick question with 2 to 4 answers. Exactly one has `"correct": true`. Every answer needs a `reply` |
 | `cards` | Items compared across 2 to 4 columns. A table on desktop, cards on mobile |
 | `path` | 2 to 5 very short steps on a thread. 22 characters each at most |
@@ -54,6 +56,13 @@ First decide which kind of post it is:
 - **About ideas or ordinary businesses** (like the boring businesses post): no company details are needed. Don't ask for them.
 
 A company that is only mentioned in passing, or only cited as a source, needs no website or logo.
+
+For every startup in the post:
+
+- Put a `founders` card in the opening, where the post first talks about the people behind it.
+- Each founder needs their LinkedIn profile. If the brief has no link, ask the owner. Open each profile and check that it names the founder and the startup. Never guess a link: the wrong person's profile is worse than none. If you can't check it, leave out `linkedin`.
+- Put a `visit` box near the end, after the closing question and before the note. Link the startup, not the big company.
+- These links are for readers to check facts. If a company pays for one, the post must say so.
 
 For each main company:
 

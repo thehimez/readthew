@@ -43,8 +43,21 @@
             "text": "The AI may not be broken. Maybe nobody told it what \"revenue\" means. Do refunds count? What about unpaid orders? So it guesses."
           },
           {
-            "type": "p",
-            "text": "Two founders, Rami Abi Habib and Javier Bonilla, built a startup around that one annoying problem. [1]"
+            "type": "founders",
+            "company": "querio.ai",
+            "text": "Two founders built a startup around ==that one annoying problem.== [1]",
+            "people": [
+              {
+                "name": "Rami Abi Habib",
+                "role": "Co-founder and CEO",
+                "linkedin": "https://www.linkedin.com/in/datarami/"
+              },
+              {
+                "name": "Javier Bonilla",
+                "role": "Co-founder and CTO",
+                "linkedin": "https://www.linkedin.com/in/bonilla-javier/"
+              }
+            ]
           },
           {
             "type": "facts",
@@ -275,6 +288,11 @@
           {
             "type": "question",
             "text": "What's one number your family business, college club or team can never agree on? That might be your startup idea."
+          },
+          {
+            "type": "visit",
+            "company": "querio.ai",
+            "text": "Want to know more? See how it works on Querio's own website."
           },
           {
             "type": "note",

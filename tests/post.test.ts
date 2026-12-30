@@ -40,3 +40,12 @@ test("refresh needs a fresh proof signed with the server key", () => {
   assert.ok(!validRefresh(now, "x"));
   if (old !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = old;
 });
+test("founder links must be real LinkedIn profile links", () => {
+  const doc = JSON.parse(readFileSync("posts/querio-vs-tableau-data-rules-in-github.json", "utf8"));
+  const card = doc.post.sections[0].blocks.find((b: { type: string }) => b.type === "founders");
+  assert.ok(documentSchema.safeParse(doc).success);
+  for (const bad of ["javascript:alert(1)", "https://linkedin.com.evil.test/in/x", "https://www.linkedin.com/company/querioai", "linkedin.com/in/x"]) {
+    card.people[0].linkedin = bad;
+    assert.ok(!documentSchema.safeParse(doc).success, bad);
+  }
+});

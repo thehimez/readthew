@@ -30,7 +30,7 @@ function explain(issue: z.core.$ZodIssue): string {
   if (issue.code === "invalid_type") return `${name} should be ${issue.expected === "array" ? "a list [ ]" : issue.expected === "object" ? "a group { }" : issue.expected === "string" ? "text in quotes" : issue.expected}.`;
   if (issue.code === "too_small") return Number(issue.minimum) <= 1 ? `${name} can't be empty.` : `${name} needs at least ${issue.minimum}.`;
   if (issue.code === "too_big") return `${name} is too long. The limit is ${issue.maximum}${issue.origin === "string" ? " characters" : ""}.`;
-  if (issue.code === "invalid_union" && issue.path.at(-1) === "type") return `${name} isn't a known block type. Use p, facts, callout, versus, quiz, cards, path, steps, list, timeline, figure, question or note.`;
+  if (issue.code === "invalid_union" && issue.path.at(-1) === "type") return `${name} isn't a known block type. Use p, facts, callout, versus, quiz, founders, visit, cards, path, steps, list, timeline, figure, question or note.`;
   if (issue.path.at(-1) === "slug") return `${name} can only use small letters, numbers and single dashes.`;
   if (issue.code === "invalid_format" && issue.format === "url") return `${name} must be a full link starting with https://.`;
   return `${name}: ${issue.message}.`;

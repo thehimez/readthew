@@ -2921,6 +2921,23 @@ body.dark .post { --post-accent: var(--blue); }
 .post-versus p { margin-top: 10px; font-size: 16px; line-height: 1.5; }
 .post-side { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .post-side img { box-sizing: border-box; height: 28px; width: auto; max-width: 92px; padding: 4px 7px; border-radius: 8px; background: #fff; object-fit: contain; }
+.post-logo { flex: none; display: grid; place-items: center; min-width: 76px; height: 76px; padding: 0 14px; border-radius: 20px; background: #fff; }
+.post-logo img { display: block; width: auto; height: 46px; max-width: 150px; object-fit: contain; }
+.post-founders { padding: 26px; border-radius: 20px; }
+.post-founders header { display: flex; align-items: center; gap: 18px; }
+.post-founders h3 { margin-top: 8px; font-size: 30px; line-height: 1; letter-spacing: -.045em; }
+.post-founders > p { margin-top: 18px; font-size: 17px; line-height: 1.55; }
+.post-founders ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.post-founders li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; }
+.post-founders li strong, .post-founders li span { display: block; }
+.post-founders li strong { font-size: 16px; }
+.post-founders li span { color: var(--muted); font-size: 13px; }
+.post-founders li a { flex: none; display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px; border-radius: 11px; background: #0a66c2; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.post-founders li a:hover { background: #084d93; }
+.post-visit { display: flex; align-items: center; gap: 20px; padding: 24px 26px; border-radius: 20px; }
+.post-visit p { flex: 1; font-size: 17px; line-height: 1.5; }
+.post-visit a[href^="https"]:last-child { flex: none; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px; border-radius: 13px; background: #d1ff48; color: #111; font-weight: 700; text-decoration: none; }
+.post-visit a[href^="https"]:last-child:hover { background: #fff; }
 .post-quiz { padding: 26px; border-radius: 20px; }
 .post-tag { display: inline-block; padding: 5px 11px; border-radius: 99px; background: #111; color: #fff; font-size: 12px; font-weight: 700; }
 .post-quiz h3 { margin: 14px 0; font-size: 24px; line-height: 1.15; letter-spacing: -.035em; }
@@ -2990,6 +3007,11 @@ body.dark .home-lead { --post-accent: var(--blue); }
   .post-versus section > div { padding: 14px; }
   .post-versus p { font-size: 15px; }
   .post-side img { max-width: 62px; }
+  .post-founders, .post-visit { padding: 20px; }
+  .post-founders ul { grid-template-columns: 1fr; }
+  .post-visit { flex-wrap: wrap; }
+  .post-visit p { flex: 1 1 160px; }
+  .post-visit a[href^="https"]:last-child { flex: 1 0 100%; justify-content: center; }
   .home-lead [class*="tone-"] + div:last-child { padding: 20px 18px 22px; }
   .post > .post-recommends { margin-top: 36px; padding: 24px 20px 28px; }
   .post > section > .post-ideas { width: 100%; margin: 24px 0; transform: none; }

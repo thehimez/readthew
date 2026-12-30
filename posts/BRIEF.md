@@ -25,6 +25,7 @@ Main companies:
   What it does: <one sentence>
   Type: <big company, or new startup>
 New startup details (only for a company that is new or hasn't reached the wider market yet):
+- Founders: <full name> | <role> | <LinkedIn profile link>  (one line for each founder)
 - Launched: <month and year> | <founded, beta or public launch> | <source link>
 - Reached so far: <users, customers, waitlist, funding or countries> | <source link>
 - Competes with: <the big company>
@@ -46,6 +47,7 @@ Rules:
 - If the article is about ideas or ordinary businesses, not named companies, write "Main companies: none" and don't ask for links.
 - If a main company is a new startup, make one of the 3 hooks about how recently it launched and the one thing it does differently from the big company. The final hook is decided later, after research. Example: "This startup launched six months ago. It does one thing <big company> doesn't."
 - Look for the launch date and how far it has reached. If you can't confirm them with a source, write "not confirmed" and don't use an age in the hook. Never guess a date.
+- Every new startup needs its founders' names, roles and LinkedIn profile links. If a link is not in our chat, ask me for it before writing the brief. Never guess a profile link.
 - If there is no new startup, write "New startup details: none".
 - Never invent facts, numbers, quotes, companies or links.
 - Mark a fact "checked" only if you opened the source. If there is no source, write "no source".

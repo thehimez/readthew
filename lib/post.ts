@@ -19,6 +19,10 @@ const short = z.string().trim().min(1).max(200);
 export const iconNames = ["alert", "bolt", "brain", "calendar", "chat", "check", "code", "crown", "database", "eye", "file", "fire", "flag", "globe", "heart", "lightbulb", "lock", "money", "puzzle", "rocket", "search", "shop", "star", "target", "trophy", "users"] as const;
 const icon = z.enum(iconNames, { error: `Unknown icon. Use one of these: ${iconNames.join(", ")}` });
 const tone = z.enum(["green", "orange", "dark", "peach", "plain"], { error: "Use green, orange, dark, peach or plain" });
+const website = z.string().transform((value, ctx) => {
+  try { return domain(value); } catch { ctx.addIssue({ code: "custom", message: "Use a website name like example.com" }); return z.NEVER; }
+});
+const linkedin = z.string().regex(/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s/?#]+\/?$/, "Use a full profile link like https://www.linkedin.com/in/name/");
 const block = z.discriminatedUnion("type", [
   z.object({ type: z.literal("p"), text }),
   z.object({ type: z.literal("question"), text }),
@@ -40,6 +44,8 @@ const block = z.discriminatedUnion("type", [
     options: z.array(z.object({ text: short, correct: z.boolean().default(false), reply: text })).min(2).max(4)
       .refine((x) => x.filter((o) => o.correct).length === 1, "One option must be correct, and only one"),
   }),
+  z.object({ type: z.literal("founders"), company: website, text: text.optional(), people: z.array(z.object({ name: short, role: short, linkedin: linkedin.optional() })).min(1).max(6) }),
+  z.object({ type: z.literal("visit"), company: website, text }),
   z.object({ type: z.literal("path"), steps: z.array(z.string().trim().min(1).max(22)).min(2).max(5) }),
   z.object({ type: z.enum(["steps", "list", "timeline"]), items: z.array(text).min(1).max(20) }),
 ]);
@@ -83,9 +89,7 @@ export const documentSchema = z.object({
   category: short,
   tags: z.array(short),
   // Websites of the main companies. Their saved logos appear under the title.
-  companies: z.array(z.string().transform((value, ctx) => {
-    try { return domain(value); } catch { ctx.addIssue({ code: "custom", message: "Use a website name like example.com" }); return z.NEVER; }
-  })).max(6).optional(),
+  companies: z.array(website).max(6).optional(),
   seo_title: short,
   seo_description: z.string().trim().min(1).max(300),
   post: postSchema,
@@ -98,6 +102,8 @@ function blockText(b: Block): string {
   if (b.type === "callout") return plain(`${b.title}\n${b.text}`);
   if (b.type === "versus") return b.items.map((x) => plain(`${x.title}\n${b.left}: ${x.left}\n${b.right}: ${x.right}`)).join("\n\n");
   if (b.type === "quiz") return plain(`${b.question}\n${b.options.map((x) => `- ${x.text}`).join("\n")}\nAnswer: ${b.options.find((x) => x.correct)?.reply || ""}`);
+  if (b.type === "founders") return [b.text && plain(b.text), ...b.people.map((x) => `${x.name}, ${x.role}`)].filter(Boolean).join("\n");
+  if (b.type === "visit") return `${plain(b.text)}\nhttps://${b.company}`;
   if (b.type === "path") return b.steps.join(" > ");
   if (b.type === "cards")
     return b.items.map((x, i) => [(b.numbered ? `${i + 1}. ` : "") + x.title, x.text, ...x.cells.map((c, j) => `${b.columns[j + 1]}: ${c}`)].map(plain).join("\n")).join("\n\n");
