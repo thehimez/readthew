@@ -16,6 +16,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Writing posts
+## Writing posts and saving companies
 
-Read `posts/STYLE.md` before writing, previewing, saving or publishing a post.
+Read `posts/STYLE.md` before writing, previewing, saving or publishing a post, and before saving a company or its logo.

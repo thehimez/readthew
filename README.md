@@ -91,7 +91,7 @@ For SQL integration use a fresh **disposable vanilla PostgreSQL cluster** with a
 After Google sign-in and owner bootstrap run `npm run seed` with localhost or 127.0.0.1 port 54321. It replaces matching sample slugs and installs three illustrative logos. Run `npm run reset-assets` to remove the Metabase record and its local upload before repeating. Never use test assets as official marks.
 
 1. Submit tests/fixtures/A.md in Content Engine. Check both filenames, draft article and linked gap, and review notification.
-2. Submit B.md. Confirm querio-ai.svg is present and metabase-com.svg missing. In Company assets upload tests/fixtures/upload.svg with illustrative rights. Check the original drafts become reviewable. Resubmit B and confirm reuse. A live worker requires approved Groq usage. The automated SQL suite simulates the persisted AI payload and asset record transition.
+2. Submit B.md. Confirm querio_ai.svg is present and metabase_com.svg missing. In Company assets upload tests/fixtures/upload.svg with illustrative rights. Check the original drafts become reviewable. Resubmit B and confirm reuse. A live worker requires approved Groq usage. The automated SQL suite simulates the persisted AI payload and asset record transition.
 3. Check Demo and Commercial modes with separate Google accounts, follow OAuth back to an article, verify raw HTML and RSC responses for locked content, then test scheduling and a real background job with the browser closed before release.
 
 ## Vercel

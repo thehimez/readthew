@@ -37,7 +37,7 @@ begin
  assert (select count(*) from stories where job=jid and status='draft')=2;
  if scenario=2 then
  assert (select state from generation_jobs where id=jid)='missing assets';
- insert into company_assets values('metabase.com','metabase-com.svg','upload','test','illustration');
+ insert into company_assets values('metabase.com','metabase_com.svg','upload','test','illustration');
  perform refresh_assets();
  end if;
  assert (select state from generation_jobs where id=jid)='review';

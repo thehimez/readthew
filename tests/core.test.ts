@@ -43,7 +43,7 @@ test("demo never reaches checkout", () => {
 });
 test("company identity preserves meaningful subdomains", () => {
   assert.equal(domain("https://www.QuErio.ai/profile?q=1"), "querio.ai");
-  assert.equal(filename("labs.metabase.com/test"), "labs-metabase-com.svg");
+  assert.equal(filename("labs.metabase.com/test"), "labs_metabase_com.svg");
   assert.throws(() => domain("javascript:alert(1)"));
 });
 test("SVG allowlist rejects executable content and remote loads", () => {
@@ -168,10 +168,10 @@ test("A and B illustrative SVGs and replacement", () => {
     ds.map(filename).filter((f) => !assets.has(f));
   assert.deepEqual(missing(["lumier.ai", "higgsfield.ai"]), []);
   assert.deepEqual(missing(["querio.ai", "metabase.com"]), [
-    "metabase-com.svg",
+    "metabase_com.svg",
   ]);
   assets.set(
-    "metabase-com.svg",
+    "metabase_com.svg",
     sanitize(readFileSync("tests/fixtures/upload.svg", "utf8")),
   );
   assert.deepEqual(missing(["querio.ai", "metabase.com"]), []);

@@ -15,7 +15,7 @@ export function domain(input: string) {
     throw Error("Invalid official domain");
   return host;
 }
-export const filename = (d: string) => domain(d).replaceAll(".", "-") + ".svg";
+export const filename = (d: string) => domain(d).replaceAll(".", "_") + ".svg";
 export const kinds = ["Comparison", "Breakdown", "Perspective", "Gap"] as const;
 const bodySchemaBase = z.object({
   sections: z

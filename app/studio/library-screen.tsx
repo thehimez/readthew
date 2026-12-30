@@ -41,7 +41,7 @@ export function LibraryScreen({ companies, sources, selectedDomain = "" }: { com
       : companyRows.length ? <div className={`library-company-grid ${tab === "Assets" ? "library-asset-grid" : ""}`}>
         {companyRows.map(company => {
           const asset = Array.isArray(company.company_assets) ? company.company_assets[0] : company.company_assets;
-          const filename = asset?.filename || `${company.domain.replaceAll(".", "-")}.svg`;
+          const filename = asset?.filename || `${company.domain.replaceAll(".", "_")}.svg`;
           return <article className="card library-company-card" key={company.domain}>
             <div className="library-company-heading">
               {tab === "Assets" ? <span className="library-logo-preview">{company.logoUrl ? <img src={company.logoUrl} alt={`${company.name} logo`}/> : <strong>{company.name.slice(0, 1).toUpperCase()}</strong>}</span> : <span className="square blue"><Building2 size={19}/></span>}

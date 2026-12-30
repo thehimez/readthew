@@ -43,3 +43,14 @@ export function sanitize(svg: string) {
   }
   return new XMLSerializer().serializeToString(root);
 }
+// Logo files from company sites carry editor leftovers that don't change the drawing.
+// Everything else still has to pass sanitize().
+export const sanitizeLogo = (svg: string) =>
+  sanitize(
+    svg
+      .replace(/^\uFEFF?\s*(<\?xml[^>]*\?>)?/, "")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<!DOCTYPE[^>[]*(\[[^\]]*\])?[^>]*>/i, "")
+      .replace(/\s(?:version|xml:space|xmlns:xlink|enable-background|data-[\w-]+)=("[^"]*"|'[^']*')/g, "")
+      .trim(),
+  );
